@@ -9,6 +9,7 @@ class IngredientMovement extends Model
 {
     protected $fillable = [
         'ingredient_id',
+        'order_id',
         'type',
         'quantity',
         'description',
@@ -24,5 +25,10 @@ class IngredientMovement extends Model
     public function ingredient(): BelongsTo
     {
         return $this->belongsTo(Ingredient::class);
+    }
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
     }
 }

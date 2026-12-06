@@ -117,8 +117,13 @@
                                     @endif
                                 </td>
 
-                                <td class="px-5 py-4 font-medium text-gray-800">
-                                    {{ $ingrediente->name }}
+                                <td class="px-5 py-4">
+                                    <button type="button"
+                                        onclick="document.getElementById('historico-{{ $ingrediente->id }}').classList.toggle('hidden')"
+                                        class="font-semibold text-gray-800 hover:text-orange-600 cursor-pointer text-left">
+                                        {{ $ingrediente->name }}
+                                        <span class="text-orange-600 text-xs ml-1">▼ Histórico</span>
+                                    </button>
                                 </td>
 
                                 <td class="px-5 py-4 text-gray-700">
@@ -196,7 +201,9 @@
 
                             <tr>
                                 <td colspan="7" class="px-5 py-4 bg-gray-50">
-                                    <div id="movimentacao-{{ $ingrediente->id }}" class="hidden">
+
+                                    {{-- Formulário de movimentação --}}
+                                    <div id="movimentacao-{{ $ingrediente->id }}" class="hidden mb-5">
                                         <div class="max-w-2xl">
                                             <h3 class="font-semibold text-gray-800 mb-3">
                                                 Movimentar estoque: {{ $ingrediente->name }}
@@ -213,7 +220,7 @@
                                                     </label>
 
                                                     <select name="type" required
-                                                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                                        class="w-full border border-gray-300 rounded-lg px-3 py-2">
                                                         <option value="entry">Entrada</option>
                                                         <option value="exit">Saída</option>
                                                         <option value="adjustment">Ajuste de estoque</option>
@@ -230,7 +237,7 @@
                                                         min="0"
                                                         step="0.001"
                                                         required
-                                                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                                        class="w-full border border-gray-300 rounded-lg px-3 py-2">
 
                                                     <p class="text-xs text-gray-500 mt-1">
                                                         Unidade: {{ $ingrediente->unit }}.
@@ -246,19 +253,19 @@
                                                     <textarea name="description"
                                                         rows="2"
                                                         maxlength="1000"
-                                                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                                                        class="w-full border border-gray-300 rounded-lg px-3 py-2"
                                                         placeholder="Ex.: Compra de mercadorias ou correção de inventário"></textarea>
                                                 </div>
 
                                                 <div class="flex flex-wrap gap-3">
                                                     <button type="submit"
-                                                        class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg cursor-pointer transition">
+                                                        class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg cursor-pointer">
                                                         Registrar movimentação
                                                     </button>
 
                                                     <button type="button"
                                                         onclick="document.getElementById('movimentacao-{{ $ingrediente->id }}').classList.add('hidden')"
-                                                        class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg cursor-pointer transition">
+                                                        class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg cursor-pointer">
                                                         Cancelar
                                                     </button>
                                                 </div>
@@ -266,58 +273,61 @@
                                         </div>
                                     </div>
 
-                                    <div class="mt-4">
-                                        <h4 class="font-semibold text-gray-700 mb-2">
-                                            Histórico de movimentações
-                                        </h4>
+                                    {{-- Histórico escondido até clicar no nome --}}
+                                    <div id="historico-{{ $ingrediente->id }}" class="hidden">
+                                        <div class="border-t border-gray-200 pt-4">
+                                            <h4 class="font-semibold text-gray-800 mb-3">
+                                                Histórico de movimentações: {{ $ingrediente->name }}
+                                            </h4>
 
-                                        @if ($ingrediente->movements->isEmpty())
-                                            <p class="text-sm text-gray-500">
-                                                Nenhuma movimentação registrada.
-                                            </p>
-                                        @else
-                                            <div class="overflow-x-auto">
-                                                <table class="w-full max-w-3xl text-sm text-left">
-                                                    <thead>
-                                                        <tr class="text-gray-500 border-b">
-                                                            <th class="py-2 pr-4">Data</th>
-                                                            <th class="py-2 pr-4">Tipo</th>
-                                                            <th class="py-2 pr-4">Quantidade</th>
-                                                            <th class="py-2">Descrição</th>
-                                                        </tr>
-                                                    </thead>
-
-                                                    <tbody>
-                                                        @foreach ($ingrediente->movements as $movimentacao)
-                                                            <tr class="border-b border-gray-100">
-                                                                <td class="py-2 pr-4 text-gray-600">
-                                                                    {{ $movimentacao->created_at->format('d/m/Y H:i') }}
-                                                                </td>
-
-                                                                <td class="py-2 pr-4">
-                                                                    @if ($movimentacao->type === 'entry')
-                                                                        <span class="text-green-700 font-medium">Entrada</span>
-                                                                    @elseif ($movimentacao->type === 'exit')
-                                                                        <span class="text-red-700 font-medium">Saída</span>
-                                                                    @else
-                                                                        <span class="text-blue-700 font-medium">Ajuste</span>
-                                                                    @endif
-                                                                </td>
-
-                                                                <td class="py-2 pr-4 text-gray-700">
-                                                                    {{ number_format((float) $movimentacao->quantity, 3, ',', '.') }}
-                                                                    {{ $ingrediente->unit }}
-                                                                </td>
-
-                                                                <td class="py-2 text-gray-600">
-                                                                    {{ $movimentacao->description ?: '—' }}
-                                                                </td>
+                                            @if ($ingrediente->movements->isEmpty())
+                                                <p class="text-sm text-gray-500">
+                                                    Nenhuma movimentação registrada.
+                                                </p>
+                                            @else
+                                                <div class="overflow-x-auto">
+                                                    <table class="w-full max-w-3xl text-sm text-left">
+                                                        <thead>
+                                                            <tr class="text-gray-500 border-b">
+                                                                <th class="py-2 pr-4">Data</th>
+                                                                <th class="py-2 pr-4">Tipo</th>
+                                                                <th class="py-2 pr-4">Quantidade</th>
+                                                                <th class="py-2">Descrição</th>
                                                             </tr>
-                                                        @endforeach
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        @endif
+                                                        </thead>
+
+                                                        <tbody>
+                                                            @foreach ($ingrediente->movements as $movimentacao)
+                                                                <tr class="border-b border-gray-100">
+                                                                    <td class="py-2 pr-4 text-gray-600">
+                                                                        {{ $movimentacao->created_at->format('d/m/Y H:i') }}
+                                                                    </td>
+
+                                                                    <td class="py-2 pr-4">
+                                                                        @if ($movimentacao->type === 'entry')
+                                                                            <span class="text-green-700 font-medium">Entrada</span>
+                                                                        @elseif ($movimentacao->type === 'exit')
+                                                                            <span class="text-red-700 font-medium">Saída</span>
+                                                                        @else
+                                                                            <span class="text-blue-700 font-medium">Ajuste</span>
+                                                                        @endif
+                                                                    </td>
+
+                                                                    <td class="py-2 pr-4 text-gray-700">
+                                                                        {{ number_format((float) $movimentacao->quantity, 3, ',', '.') }}
+                                                                        {{ $ingrediente->unit }}
+                                                                    </td>
+
+                                                                    <td class="py-2 text-gray-600">
+                                                                        {{ $movimentacao->description ?: '—' }}
+                                                                    </td>
+                                                                </tr>
+                                                            @endforeach
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            @endif
+                                        </div>
                                     </div>
                                 </td>
                             </tr>

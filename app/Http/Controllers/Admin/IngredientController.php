@@ -90,9 +90,29 @@ class IngredientController extends Controller
 
     public function destroy(Ingredient $ingrediente)
     {
+        if ($ingrediente->movements()->exists()) {
+            return redirect()
+                ->route('admin.ingredientes.index')
+                ->with('error', 'Não é possível excluir este ingrediente porque ele possui histórico de movimentações de estoque. Você pode desativá-lo.');
+        }
+
+        if ($ingrediente->products()->exists()) {
+            return redirect()
+                ->route('admin.ingredientes.index')
+                ->with('error', 'Não é possível excluir este ingrediente porque ele está vinculado a uma ou mais fichas técnicas. Você pode desativá-lo.');
+        }
+
+        $imagem = $ingrediente->image;
+
+        $ingrediente->delete();
+
+        if ($imagem) {
+            Storage::disk('public')->delete($imagem);
+        }
+
         return redirect()
             ->route('admin.ingredientes.index')
-            ->with('error', 'A exclusão ficará disponível depois da implementação das movimentações de estoque e fichas técnicas.');
+            ->with('success', 'Ingrediente excluído com sucesso!');
     }
 
     public function toggleStatus(Ingredient $ingrediente)

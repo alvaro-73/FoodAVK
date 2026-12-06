@@ -97,20 +97,31 @@ class ProductController extends Controller
 
     public function destroy(Product $produto)
     {
-        if (
-            $produto->orderItems()->exists() ||
-            $produto->stockMovements()->exists()
-        ) {
+        if ($produto->orderItems()->exists()) {
             return redirect()
                 ->route('admin.produtos.index')
-                ->with('error', 'Não é possível excluir um produto que possui pedidos ou movimentações de estoque.');
+                ->with('error', 'Não é possível excluir este produto porque ele possui pedidos registrados. Você pode desativá-lo.');
         }
 
-        if ($produto->image) {
-            Storage::disk('public')->delete($produto->image);
+        if ($produto->stockMovements()->exists()) {
+            return redirect()
+                ->route('admin.produtos.index')
+                ->with('error', 'Não é possível excluir este produto porque ele possui histórico de movimentações de estoque. Você pode desativá-lo.');
         }
+
+        if ($produto->ingredients()->exists()) {
+            return redirect()
+                ->route('admin.produtos.index')
+                ->with('error', 'Não é possível excluir este produto porque ele possui uma ficha técnica com ingredientes vinculados. Você pode desativá-lo.');
+        }
+
+        $imagem = $produto->image;
 
         $produto->delete();
+
+        if ($imagem) {
+            Storage::disk('public')->delete($imagem);
+        }
 
         return redirect()
             ->route('admin.produtos.index')

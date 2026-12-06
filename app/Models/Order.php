@@ -16,6 +16,8 @@ class Order extends Model
         'subtotal',
         'total',
         'notes',
+        'stock_deducted_at',
+        'stock_restored_at',
     ];
 
     protected function casts(): array
@@ -23,6 +25,8 @@ class Order extends Model
         return [
             'subtotal' => 'decimal:2',
             'total' => 'decimal:2',
+            'stock_deducted_at' => 'datetime',
+            'stock_restored_at' => 'datetime',
         ];
     }
 
@@ -34,5 +38,10 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function ingredientMovements(): HasMany
+    {
+        return $this->hasMany(IngredientMovement::class);
     }
 }

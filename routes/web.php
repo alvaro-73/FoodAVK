@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\IngredientController;
 use App\Http\Controllers\Admin\IngredientMovementController;
+use App\Http\Controllers\Admin\ProductRecipeController;
+use App\Http\Controllers\Admin\ReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -74,20 +76,27 @@ Route::middleware(['auth', 'admin'])
             [IngredientController::class, 'toggleStatus']
         )->name('ingredientes.toggle-status');
 
-        // Movimentações de estoque dos ingredientes
+        // Movimentações de estoque
         Route::post(
             '/ingredientes/{ingrediente}/movimentacoes',
             [IngredientMovementController::class, 'store']
         )->name('ingredientes.movements.store');
 
         // Fichas técnicas
-        Route::get('/fichas-tecnicas', function () {
-            return view('admin.fichas-tecnicas.index');
-        })->name('fichas-tecnicas.index');
+        Route::get(
+            '/fichas-tecnicas',
+            [ProductRecipeController::class, 'index']
+        )->name('fichas-tecnicas.index');
 
-        Route::get('/fichas-tecnicas/create', function () {
-            return view('admin.fichas-tecnicas.create');
-        })->name('fichas-tecnicas.create');
+        Route::get(
+            '/fichas-tecnicas/{produto}/edit',
+            [ProductRecipeController::class, 'edit']
+        )->name('fichas-tecnicas.edit');
+
+        Route::put(
+            '/fichas-tecnicas/{produto}',
+            [ProductRecipeController::class, 'update']
+        )->name('fichas-tecnicas.update');
 
         // Pedidos administrativos
         Route::get('/pedidos', [OrderController::class, 'index'])
@@ -102,13 +111,16 @@ Route::middleware(['auth', 'admin'])
         Route::get('/pedidos/{pedido}', [OrderController::class, 'show'])
             ->name('pedidos.show');
 
-        Route::patch('/pedidos/{pedido}/status', [OrderController::class, 'updateStatus'])
-            ->name('pedidos.update-status');
+        Route::patch(
+            '/pedidos/{pedido}/status',
+            [OrderController::class, 'updateStatus']
+        )->name('pedidos.update-status');
 
         // Relatórios
-        Route::get('/relatorios', function () {
-            return view('admin.relatorios.index');
-        })->name('relatorios.index');
+        Route::get(
+            '/relatorios',
+            [ReportController::class, 'index']
+        )->name('relatorios.index');
     });
 
 /*

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Ingredient extends Model
 {
@@ -30,5 +31,12 @@ class Ingredient extends Model
     public function movements(): HasMany
     {
         return $this->hasMany(IngredientMovement::class);
+    }
+
+    public function products(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'product_ingredient')
+            ->withPivot('quantity')
+            ->withTimestamps();
     }
 }

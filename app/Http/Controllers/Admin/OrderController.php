@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\Ingredient;
+use App\Models\IngredientMovement;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
@@ -123,9 +126,170 @@ class OrderController extends Controller
             'status.in' => 'O status selecionado é inválido.',
         ]);
 
-        $pedido->update([
-            'status' => $dados['status'],
-        ]);
+        DB::transaction(function () use ($pedido, $dados) {
+            $pedido = Order::whereKey($pedido->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $statusAtual = $pedido->status;
+            $novoStatus = $dados['status'];
+
+            if ($statusAtual === $novoStatus) {
+                return;
+            }
+
+            $transicoesPermitidas = [
+                'pending' => ['preparing', 'cancelled'],
+                'preparing' => ['ready', 'cancelled'],
+                'ready' => ['completed', 'cancelled'],
+                'completed' => [],
+                'cancelled' => [],
+            ];
+
+            if (!in_array($novoStatus, $transicoesPermitidas[$statusAtual] ?? [], true)) {
+                throw ValidationException::withMessages([
+                    'status' => 'Essa alteração de status não é permitida.',
+                ]);
+            }
+
+            /*
+             * DESCONTAR INGREDIENTES AO INICIAR A PREPARAÇÃO
+             */
+            if ($novoStatus === 'preparing') {
+                if ($pedido->stock_deducted_at) {
+                    throw ValidationException::withMessages([
+                        'status' => 'Os ingredientes deste pedido já foram descontados.',
+                    ]);
+                }
+
+                $pedido->load('items.product.ingredients');
+
+                $necessidades = [];
+
+                foreach ($pedido->items as $item) {
+                    $produto = $item->product;
+
+                    // Produtos sem ficha técnica não geram consumo.
+                    if (!$produto) {
+                        continue;
+                    }
+
+                    foreach ($produto->ingredients as $ingrediente) {
+                        $quantidadeReceita = (float) $ingrediente->pivot->quantity;
+                        $quantidadeNecessaria = $quantidadeReceita * (int) $item->quantity;
+
+                        $necessidades[$ingrediente->id] =
+                            ($necessidades[$ingrediente->id] ?? 0)
+                            + $quantidadeNecessaria;
+                    }
+                }
+
+                $ingredientes = Ingredient::whereIn('id', array_keys($necessidades))
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+                // Primeiro verifica todo o estoque, antes de descontar qualquer ingrediente.
+                foreach ($necessidades as $ingredienteId => $quantidadeNecessaria) {
+                    $ingrediente = $ingredientes->get($ingredienteId);
+
+                    if (!$ingrediente) {
+                        throw ValidationException::withMessages([
+                            'status' => 'Um ingrediente da ficha técnica não foi encontrado.',
+                        ]);
+                    }
+
+                    $estoqueAtual = (float) $ingrediente->current_stock;
+                    $quantidadeNecessaria = round($quantidadeNecessaria, 3);
+
+                    if ($quantidadeNecessaria > $estoqueAtual) {
+                        throw ValidationException::withMessages([
+                            'status' => 'Estoque insuficiente de '
+                                . $ingrediente->name
+                                . '. Necessário: '
+                                . number_format($quantidadeNecessaria, 3, ',', '.')
+                                . ' '
+                                . $ingrediente->unit
+                                . '; disponível: '
+                                . number_format($estoqueAtual, 3, ',', '.')
+                                . ' '
+                                . $ingrediente->unit
+                                . '.',
+                        ]);
+                    }
+                }
+
+                // Depois da verificação, realiza os descontos.
+                foreach ($necessidades as $ingredienteId => $quantidadeNecessaria) {
+                    $ingrediente = $ingredientes->get($ingredienteId);
+                    $quantidadeNecessaria = round($quantidadeNecessaria, 3);
+
+                    $ingrediente->update([
+                        'current_stock' => round(
+                            (float) $ingrediente->current_stock - $quantidadeNecessaria,
+                            3
+                        ),
+                    ]);
+
+                    IngredientMovement::create([
+                        'ingredient_id' => $ingrediente->id,
+                        'order_id' => $pedido->id,
+                        'type' => 'exit',
+                        'quantity' => $quantidadeNecessaria,
+                        'description' => 'Consumo dos ingredientes do pedido '
+                            . $pedido->order_number,
+                    ]);
+                }
+
+                // Marca o pedido mesmo se seus produtos não tiverem ingredientes.
+                $pedido->stock_deducted_at = now();
+            }
+
+            /*
+             * DEVOLVER INGREDIENTES AO CANCELAR UM PEDIDO
+             */
+            if ($novoStatus === 'cancelled') {
+                if (
+                    $pedido->stock_deducted_at
+                    && !$pedido->stock_restored_at
+                ) {
+                    $saidas = IngredientMovement::where('order_id', $pedido->id)
+                        ->where('type', 'exit')
+                        ->orderBy('ingredient_id')
+                        ->get();
+
+                    foreach ($saidas as $saida) {
+                        $ingrediente = Ingredient::whereKey($saida->ingredient_id)
+                            ->lockForUpdate()
+                            ->firstOrFail();
+
+                        $quantidade = (float) $saida->quantity;
+
+                        $ingrediente->update([
+                            'current_stock' => round(
+                                (float) $ingrediente->current_stock + $quantidade,
+                                3
+                            ),
+                        ]);
+
+                        IngredientMovement::create([
+                            'ingredient_id' => $ingrediente->id,
+                            'order_id' => $pedido->id,
+                            'type' => 'entry',
+                            'quantity' => $quantidade,
+                            'description' => 'Devolução dos ingredientes do pedido '
+                                . $pedido->order_number,
+                        ]);
+                    }
+
+                    $pedido->stock_restored_at = now();
+                }
+            }
+
+            $pedido->status = $novoStatus;
+            $pedido->save();
+        });
 
         return redirect()
             ->route('admin.pedidos.show', $pedido->id)
