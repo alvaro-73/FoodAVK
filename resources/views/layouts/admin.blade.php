@@ -22,9 +22,9 @@
                 <a href="{{ route('admin.dashboard') }}" class="hover:text-orange-200">
                     Painel
                 </a>
-                
+
                 <a href="{{ route('cliente.index') }}" class="hover:text-orange-200">
-                Área do cliente
+                    Área do cliente
                 </a>
 
                 <a href="{{ route('admin.categorias.index') }}" class="hover:text-orange-200">
@@ -35,12 +35,24 @@
                     Produtos
                 </a>
 
+                <a href="{{ route('admin.ingredientes.index') }}" class="hover:text-orange-200">
+                    Ingredientes
+                </a>
+
+                <a href="{{ route('admin.fichas-tecnicas.index') }}" class="hover:text-orange-200">
+                    Fichas técnicas
+                </a>
+
                 <a href="{{ route('admin.pedidos.index') }}" class="hover:text-orange-200">
                     Pedidos
                 </a>
 
                 <a href="{{ route('admin.clientes.index') }}" class="hover:text-orange-200">
                     Clientes
+                </a>
+
+                <a href="{{ route('admin.relatorios.index') }}" class="hover:text-orange-200">
+                    Relatórios
                 </a>
 
                 <form method="POST" action="{{ route('logout') }}">

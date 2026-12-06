@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -34,6 +35,7 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'min:0.01'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
             'category_id.required' => 'Selecione uma categoria.',
             'category_id.exists' => 'A categoria selecionada não existe.',
@@ -41,15 +43,19 @@ class ProductController extends Controller
             'price.required' => 'O preço é obrigatório.',
             'price.numeric' => 'Informe um preço válido.',
             'price.min' => 'O preço deve ser maior que zero.',
+            'image.image' => 'O arquivo enviado deve ser uma imagem.',
+            'image.mimes' => 'A imagem deve ser JPG, PNG ou WEBP.',
+            'image.max' => 'A imagem deve ter no máximo 5 MB.',
         ]);
 
-        Product::create([
-            'category_id' => $dados['category_id'],
-            'name' => $dados['name'],
-            'description' => $dados['description'] ?? null,
-            'price' => $dados['price'],
-            'active' => true,
-        ]);
+        if ($request->hasFile('image')) {
+            $dados['image'] = $request->file('image')
+                ->store('produtos', 'public');
+        }
+
+        $dados['active'] = true;
+
+        Product::create($dados);
 
         return redirect()
             ->route('admin.produtos.index')
@@ -70,7 +76,17 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'min:0.01'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
+
+        if ($request->hasFile('image')) {
+            if ($produto->image) {
+                Storage::disk('public')->delete($produto->image);
+            }
+
+            $dados['image'] = $request->file('image')
+                ->store('produtos', 'public');
+        }
 
         $produto->update($dados);
 
@@ -88,6 +104,10 @@ class ProductController extends Controller
             return redirect()
                 ->route('admin.produtos.index')
                 ->with('error', 'Não é possível excluir um produto que possui pedidos ou movimentações de estoque.');
+        }
+
+        if ($produto->image) {
+            Storage::disk('public')->delete($produto->image);
         }
 
         $produto->delete();

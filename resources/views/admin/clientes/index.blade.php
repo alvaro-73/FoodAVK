@@ -1,15 +1,15 @@
 @extends('layouts.admin')
 
 @section('admin-content')
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
             <h2 class="text-2xl font-bold text-gray-800">Clientes</h2>
-            <p class="text-gray-600 mt-1">Gerencie os clientes do restaurante.</p>
+            <p class="text-gray-600 mt-1">Gerencie os clientes cadastrados no restaurante.</p>
         </div>
 
         <a href="{{ route('admin.clientes.create') }}"
-           class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-bold transition-colors cursor-pointer">
-            Novo cliente
+           class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-bold transition-colors cursor-pointer text-center">
+            + Novo cliente
         </a>
     </div>
 
@@ -25,38 +25,66 @@
         </div>
     @endif
 
-    <div class="bg-white rounded-xl shadow p-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <div class="bg-white rounded-xl shadow p-5">
+            <p class="text-gray-500 text-sm">Total de clientes</p>
+            <p class="text-2xl font-bold text-orange-600 mt-2">
+                {{ $clientes->count() }}
+            </p>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-5">
+            <p class="text-gray-500 text-sm">Clientes com e-mail</p>
+            <p class="text-2xl font-bold text-blue-600 mt-2">
+                {{ $clientes->whereNotNull('email')->count() }}
+            </p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+        <div class="p-6 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-800">Todos os clientes</h3>
+            <p class="text-sm text-gray-500 mt-1">
+                {{ $clientes->count() }} cliente(s) cadastrado(s).
+            </p>
+        </div>
+
         @if($clientes->isEmpty())
-            <p class="text-gray-500">Ainda não existem clientes cadastrados.</p>
+            <div class="p-8 text-center">
+                <p class="text-gray-500">Ainda não existem clientes cadastrados.</p>
+                <p class="text-gray-400 text-sm mt-1">
+                    Clique em Novo cliente para cadastrar o primeiro.
+                </p>
+            </div>
         @else
             <div class="overflow-x-auto">
                 <table class="w-full text-left">
-                    <thead>
-                        <tr class="border-b text-gray-600">
-                            <th class="py-3">Nome</th>
-                            <th class="py-3">E-mail</th>
-                            <th class="py-3">Telefone</th>
-                            <th class="py-3">Ações</th>
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600">Nome</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600">E-mail</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600">Telefone</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600">Ações</th>
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody class="divide-y divide-gray-200">
                         @foreach($clientes as $cliente)
-                            <tr class="border-b">
-                                <td class="py-3 font-medium text-gray-800">
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 font-medium text-gray-800">
                                     {{ $cliente->name }}
                                 </td>
 
-                                <td class="py-3 text-gray-600">
+                                <td class="px-6 py-4 text-gray-600">
                                     {{ $cliente->email ?? 'Não informado' }}
                                 </td>
 
-                                <td class="py-3 text-gray-600">
+                                <td class="px-6 py-4 text-gray-600">
                                     {{ $cliente->phone ?? 'Não informado' }}
                                 </td>
 
-                                <td class="py-3">
-                                    <div class="flex gap-2">
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-wrap gap-2">
                                         <a href="{{ route('admin.clientes.edit', $cliente) }}"
                                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold transition-colors cursor-pointer">
                                             Editar

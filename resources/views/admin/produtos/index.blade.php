@@ -36,6 +36,7 @@
                 <table class="w-full text-left">
                     <thead>
                         <tr class="border-b text-gray-600">
+                            <th class="py-3">Foto</th>
                             <th class="py-3">Produto</th>
                             <th class="py-3">Categoria</th>
                             <th class="py-3">Preço</th>
@@ -47,6 +48,20 @@
                     <tbody>
                         @foreach($produtos as $produto)
                             <tr class="border-b">
+                                <td class="py-3">
+                                    @if($produto->image)
+                                        <img
+                                            src="{{ asset('storage/' . $produto->image) }}"
+                                            alt="{{ $produto->name }}"
+                                            class="w-10 h-10 object-contain rounded-lg bg-gray-100"
+                                        >
+                                    @else
+                                        <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                                            <span class="text-xs text-gray-400">Sem foto</span>
+                                        </div>
+                                    @endif
+                                </td>
+
                                 <td class="py-3 font-medium text-gray-800">
                                     {{ $produto->name }}
                                 </td>
@@ -69,12 +84,12 @@
 
                                 <td class="py-3">
                                     <div class="flex gap-2">
-                                    <a
-                                    href="{{ route('admin.produtos.edit', $produto) }}"
-                                        class="inline-block bg-blue-600 text-white font-semibold px-3 py-2 rounded-lg hover:bg-blue-700"
-                                    >
-                                        Editar
-                                    </a>
+                                        <a
+                                            href="{{ route('admin.produtos.edit', $produto) }}"
+                                            class="inline-block bg-blue-600 text-white font-semibold px-3 py-2 rounded-lg hover:bg-blue-700"
+                                        >
+                                            Editar
+                                        </a>
 
                                         <form
                                             method="POST"
@@ -84,12 +99,12 @@
                                             @csrf
                                             @method('DELETE')
 
-                                        <button
-                                            type="submit"
-                                            class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold transition-colors cursor-pointer"
-                                        >
-                                            Excluir
-                                        </button>
+                                            <button
+                                                type="submit"
+                                                class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold transition-colors cursor-pointer"
+                                            >
+                                                Excluir
+                                            </button>
                                         </form>
                                     </div>
                                 </td>

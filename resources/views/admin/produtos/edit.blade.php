@@ -8,7 +8,7 @@
 
     <div class="bg-white rounded-xl shadow p-6 max-w-2xl">
 
-        <form method="POST" action="{{ route('admin.produtos.update', $produto) }}">
+        <form method="POST" action="{{ route('admin.produtos.update', $produto) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -68,6 +68,38 @@
                     required
                 >
                 @error('price')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-gray-700 mb-2">Foto do produto</label>
+
+                @if($produto->image)
+                    <div class="mb-3">
+                        <img
+                            src="{{ asset('storage/' . $produto->image) }}"
+                            alt="{{ $produto->name }}"
+                            class="w-24 h-24 object-cover rounded-lg"
+                        >
+                        <p class="text-gray-500 text-sm mt-1">Foto atual</p>
+                    </div>
+                @else
+                    <p class="text-gray-500 text-sm mb-2">Este produto ainda não possui foto.</p>
+                @endif
+
+                <input
+                    type="file"
+                    name="image"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="w-full border rounded-lg p-3"
+                >
+
+                <p class="text-gray-500 text-sm mt-1">
+                    Opcional. Selecione uma nova foto para substituir a atual. JPG, PNG ou WEBP, até 2 MB.
+                </p>
+
+                @error('image')
                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                 @enderror
             </div>

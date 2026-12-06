@@ -8,7 +8,7 @@
 
     <div class="bg-white rounded-xl shadow p-6 max-w-2xl">
 
-        <form method="POST" action="{{ route('admin.produtos.store') }}">
+        <form method="POST" action="{{ route('admin.produtos.store') }}" enctype="multipart/form-data">
             @csrf
 
             <div class="mb-4">
@@ -78,6 +78,25 @@
                 >
 
                 @error('price')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-gray-700 mb-2">Foto do produto</label>
+
+                <input
+                    type="file"
+                    name="image"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="w-full border rounded-lg p-3"
+                >
+
+                <p class="text-gray-500 text-sm mt-1">
+                    Opcional. Formatos JPG, PNG ou WEBP. Máximo de 2 MB.
+                </p>
+
+                @error('image')
                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                 @enderror
             </div>

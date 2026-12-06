@@ -1,45 +1,54 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\OrderController;
-use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\IngredientController;
+use App\Http\Controllers\Admin\IngredientMovementController;
 
-// Página inicial
+/*
+|--------------------------------------------------------------------------
+| Rotas públicas
+|--------------------------------------------------------------------------
+*/
+
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-// Cardápio digital
 Route::get('/cardapio', function () {
     return view('cardapio.index');
 })->name('cardapio.index');
 
-// Carrinho
 Route::get('/carrinho', function () {
     return view('cardapio.carrinho');
 })->name('carrinho.index');
 
-// Finalizar pedido
 Route::get('/finalizar-pedido', function () {
-    return view('cardapio.checkout');
-})->name('pedido.checkout');
+    return view('cardapio.finalizar');
+})->name('pedido.finalizar');
 
-// Acompanhamento de pedidos
 Route::get('/acompanhar-pedido', function () {
     return view('cardapio.acompanhar');
 })->name('pedido.acompanhar');
 
-// Área administrativa
+/*
+|--------------------------------------------------------------------------
+| Rotas administrativas
+|--------------------------------------------------------------------------
+*/
+
 Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
 
-        // Painel administrativo
-        Route::get('/', function () {
+        // Dashboard
+        Route::get('/dashboard', function () {
             return view('admin.dashboard');
         })->name('dashboard');
 
@@ -56,13 +65,20 @@ Route::middleware(['auth', 'admin'])
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
         // Ingredientes
-        Route::get('/ingredientes', function () {
-            return view('admin.ingredientes.index');
-        })->name('ingredientes.index');
+        Route::resource('ingredientes', IngredientController::class)
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
-        Route::get('/ingredientes/create', function () {
-            return view('admin.ingredientes.create');
-        })->name('ingredientes.create');
+        // Ativar e desativar ingredientes
+        Route::patch(
+            '/ingredientes/{ingrediente}/status',
+            [IngredientController::class, 'toggleStatus']
+        )->name('ingredientes.toggle-status');
+
+        // Movimentações de estoque dos ingredientes
+        Route::post(
+            '/ingredientes/{ingrediente}/movimentacoes',
+            [IngredientMovementController::class, 'store']
+        )->name('ingredientes.movements.store');
 
         // Fichas técnicas
         Route::get('/fichas-tecnicas', function () {
@@ -73,7 +89,7 @@ Route::middleware(['auth', 'admin'])
             return view('admin.fichas-tecnicas.create');
         })->name('fichas-tecnicas.create');
 
-        // Pedidos
+        // Pedidos administrativos
         Route::get('/pedidos', [OrderController::class, 'index'])
             ->name('pedidos.index');
 
@@ -84,49 +100,50 @@ Route::middleware(['auth', 'admin'])
             ->name('pedidos.store');
 
         Route::get('/pedidos/{pedido}', [OrderController::class, 'show'])
-            ->whereNumber('pedido')
             ->name('pedidos.show');
 
-        // Atualizar status do pedido
         Route::patch('/pedidos/{pedido}/status', [OrderController::class, 'updateStatus'])
-            ->whereNumber('pedido')
             ->name('pedidos.update-status');
 
         // Relatórios
         Route::get('/relatorios', function () {
             return view('admin.relatorios.index');
         })->name('relatorios.index');
-
-        Route::get('/relatorios/detalhes', function () {
-            return view('admin.relatorios.show');
-        })->name('relatorios.show');
     });
 
-// Área do cliente
-Route::middleware(['auth'])->group(function () {
+/*
+|--------------------------------------------------------------------------
+| Rotas do cliente
+|--------------------------------------------------------------------------
+*/
 
-    Route::get('/minha-conta', function () {
+Route::middleware('auth')->group(function () {
+
+    Route::get('/cliente', function () {
         return view('cliente.index');
     })->name('cliente.index');
 
-    Route::get('/minha-conta/pedidos', function () {
+    Route::get('/meus-pedidos', function () {
         return view('cliente.pedidos');
     })->name('cliente.pedidos');
 
-    Route::get('/minha-conta/pedidos/{pedido}', function ($pedido) {
-        return view('cliente.pedido-show');
-    })->whereNumber('pedido')
-      ->name('cliente.pedido.show');
+    Route::get('/meus-pedidos/{pedido}', function ($pedido) {
+        return view('cliente.pedido-show', compact('pedido'));
+    })->name('cliente.pedido-show');
 
-    Route::get('/minha-conta/perfil', function () {
+    Route::get('/meu-perfil', function () {
         return view('cliente.perfil');
     })->name('cliente.perfil');
+});
 
-    Route::get('/dashboard', function () {
-        return redirect()->route('cliente.index');
-    })->name('dashboard');
+/*
+|--------------------------------------------------------------------------
+| Perfil do usuário
+|--------------------------------------------------------------------------
+*/
 
-    // Perfil
+Route::middleware('auth')->group(function () {
+
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 
@@ -136,5 +153,11 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Autenticação
+|--------------------------------------------------------------------------
+*/
 
 require __DIR__.'/auth.php';
