@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,7 +38,7 @@ Route::middleware(['auth', 'admin'])
     ->name('admin.')
     ->group(function () {
 
-        // Dashboard
+        // Painel administrativo
         Route::get('/', function () {
             return view('admin.dashboard');
         })->name('dashboard');
@@ -73,17 +74,23 @@ Route::middleware(['auth', 'admin'])
         })->name('fichas-tecnicas.create');
 
         // Pedidos
-        Route::get('/pedidos', function () {
-            return view('admin.pedidos.index');
-        })->name('pedidos.index');
+        Route::get('/pedidos', [OrderController::class, 'index'])
+            ->name('pedidos.index');
 
-        Route::get('/pedidos/create', function () {
-            return view('admin.pedidos.create');
-        })->name('pedidos.create');
+        Route::get('/pedidos/create', [OrderController::class, 'create'])
+            ->name('pedidos.create');
 
-        Route::get('/pedidos/{pedido}', function ($pedido) {
-            return view('admin.pedidos.show');
-        })->whereNumber('pedido')->name('pedidos.show');
+        Route::post('/pedidos', [OrderController::class, 'store'])
+            ->name('pedidos.store');
+
+        Route::get('/pedidos/{pedido}', [OrderController::class, 'show'])
+            ->whereNumber('pedido')
+            ->name('pedidos.show');
+
+        // Atualizar status do pedido
+        Route::patch('/pedidos/{pedido}/status', [OrderController::class, 'updateStatus'])
+            ->whereNumber('pedido')
+            ->name('pedidos.update-status');
 
         // Relatórios
         Route::get('/relatorios', function () {
@@ -98,31 +105,28 @@ Route::middleware(['auth', 'admin'])
 // Área do cliente
 Route::middleware(['auth'])->group(function () {
 
-    // Início da área do cliente
     Route::get('/minha-conta', function () {
         return view('cliente.index');
     })->name('cliente.index');
 
-    // Pedidos do cliente
     Route::get('/minha-conta/pedidos', function () {
         return view('cliente.pedidos');
     })->name('cliente.pedidos');
 
     Route::get('/minha-conta/pedidos/{pedido}', function ($pedido) {
         return view('cliente.pedido-show');
-    })->whereNumber('pedido')->name('cliente.pedido.show');
+    })->whereNumber('pedido')
+      ->name('cliente.pedido.show');
 
-    // Perfil do cliente
     Route::get('/minha-conta/perfil', function () {
         return view('cliente.perfil');
     })->name('cliente.perfil');
 
-    // Dashboard padrão do Breeze
     Route::get('/dashboard', function () {
         return redirect()->route('cliente.index');
     })->name('dashboard');
 
-    // Perfil padrão do Breeze
+    // Perfil
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 

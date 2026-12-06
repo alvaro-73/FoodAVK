@@ -1,132 +1,126 @@
+
 @extends('layouts.admin')
 
 @section('admin-content')
-    <div class="mb-6">
-        <h2 class="text-2xl font-bold text-gray-800">Novo cliente</h2>
-        <p class="text-gray-600 mt-1">Cadastre um novo cliente no restaurante.</p>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">Pedidos</h2>
+            <p class="text-gray-600 mt-1">Gerencie e acompanhe os pedidos do restaurante.</p>
+        </div>
+
+        <a href="{{ route('admin.pedidos.create') }}"
+           class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg cursor-pointer text-center">
+            + Novo pedido
+        </a>
     </div>
 
-    <div class="bg-white rounded-xl shadow p-6">
-        <form action="{{ route('admin.clientes.store') }}" method="POST">
-            @csrf
+    @php
+        $pendentes = $pedidos->where('status', 'pending')->count();
+        $preparando = $pedidos->where('status', 'preparing')->count();
+        $concluidos = $pedidos->where('status', 'completed')->count();
 
-            <div class="mb-5">
-                <label for="name" class="block text-gray-700 font-medium mb-2">
-                    Nome completo *
-                </label>
+        $statusNomes = [
+            'pending' => 'Pendente',
+            'preparing' => 'Em preparação',
+            'ready' => 'Pronto',
+            'completed' => 'Concluído',
+            'cancelled' => 'Cancelado',
+        ];
 
-                <input
-                    type="text"
-                    name="name"
-                    id="name"
-                    value="{{ old('name') }}"
-                    required
-                    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                >
+        $statusCores = [
+            'pending' => 'bg-yellow-100 text-yellow-800',
+            'preparing' => 'bg-blue-100 text-blue-800',
+            'ready' => 'bg-green-100 text-green-800',
+            'completed' => 'bg-gray-100 text-gray-800',
+            'cancelled' => 'bg-red-100 text-red-800',
+        ];
+    @endphp
 
-                @error('name')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                @enderror
-            </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-xl shadow p-5">
+            <p class="text-gray-500 text-sm">Pendentes</p>
+            <p class="text-2xl font-bold text-yellow-600 mt-2">{{ $pendentes }}</p>
+        </div>
 
-            <div class="mb-5">
-                <label for="email" class="block text-gray-700 font-medium mb-2">
-                    E-mail
-                </label>
+        <div class="bg-white rounded-xl shadow p-5">
+            <p class="text-gray-500 text-sm">Em preparação</p>
+            <p class="text-2xl font-bold text-blue-600 mt-2">{{ $preparando }}</p>
+        </div>
 
-                <input
-                    type="email"
-                    name="email"
-                    id="email"
-                    value="{{ old('email') }}"
-                    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                >
-
-                @error('email')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="mb-5">
-                <label for="phone" class="block text-gray-700 font-medium mb-2">
-                    Telefone
-                </label>
-
-                <input
-                    type="text"
-                    name="phone"
-                    id="phone"
-                    value="{{ old('phone') }}"
-                    maxlength="15"
-                    inputmode="numeric"
-                    oninput="formatarTelefone(this)"
-                    placeholder="(85) 99999-9999"
-                    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                >
-
-                @error('phone')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="mb-6">
-                <label for="address" class="block text-gray-700 font-medium mb-2">
-                    Endereço
-                </label>
-
-                <textarea
-                    name="address"
-                    id="address"
-                    rows="3"
-                    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                >{{ old('address') }}</textarea>
-
-                @error('address')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="flex gap-3">
-                <button
-                    type="submit"
-                    class="bg-orange-600 hover:bg-orange-700 text-white px-5 py-2 rounded-lg font-bold transition-colors cursor-pointer"
-                >
-                    Cadastrar cliente
-                </button>
-
-                <a
-                    href="{{ route('admin.clientes.index') }}"
-                    class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-5 py-2 rounded-lg font-bold transition-colors"
-                >
-                    Cancelar
-                </a>
-            </div>
-        </form>
+        <div class="bg-white rounded-xl shadow p-5">
+            <p class="text-gray-500 text-sm">Concluídos</p>
+            <p class="text-2xl font-bold text-green-600 mt-2">{{ $concluidos }}</p>
+        </div>
     </div>
 
-    <script>
-        function formatarTelefone(input) {
-            let numeros = input.value.replace(/\D/g, '').slice(0, 11);
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+        <div class="p-6 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-800">Todos os pedidos</h3>
+            <p class="text-sm text-gray-500 mt-1">
+                {{ $pedidos->count() }} pedido(s) registrado(s).
+            </p>
+        </div>
 
-            if (numeros.length <= 2) {
-                input.value = numeros ? '(' + numeros : '';
-            } else if (numeros.length <= 6) {
-                input.value = '(' + numeros.slice(0, 2) + ') ' + numeros.slice(2);
-            } else if (numeros.length <= 10) {
-                input.value = '(' + numeros.slice(0, 2) + ') ' +
-                    numeros.slice(2, 6) + '-' + numeros.slice(6);
-            } else {
-                input.value = '(' + numeros.slice(0, 2) + ') ' +
-                    numeros.slice(2, 7) + '-' + numeros.slice(7);
-            }
-        }
+        @if ($pedidos->isEmpty())
+            <div class="p-8 text-center">
+                <p class="text-gray-500">Ainda não existem pedidos cadastrados.</p>
+                <p class="text-gray-400 text-sm mt-1">Os novos pedidos aparecerão aqui.</p>
+            </div>
+        @else
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600">Pedido</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600">Cliente</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600">Origem</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600">Total</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600">Status</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600">Data</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600">Ações</th>
+                        </tr>
+                    </thead>
 
-        document.addEventListener('DOMContentLoaded', function () {
-            const telefone = document.getElementById('phone');
+                    <tbody class="divide-y divide-gray-200">
+                        @foreach ($pedidos as $pedido)
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 font-medium text-gray-800">
+                                    #{{ $pedido->order_number }}
+                                </td>
 
-            if (telefone.value) {
-                formatarTelefone(telefone);
-            }
-        });
-    </script>
+                                <td class="px-6 py-4 text-gray-700">
+                                    {{ $pedido->customer?->name ?? 'Cliente não informado' }}
+                                </td>
+
+                                <td class="px-6 py-4 text-gray-600">
+                                    {{ $pedido->source === 'digital' ? 'Digital' : 'Manual' }}
+                                </td>
+
+                                <td class="px-6 py-4 text-gray-700">
+                                    R$ {{ number_format($pedido->total, 2, ',', '.') }}
+                                </td>
+
+                                <td class="px-6 py-4">
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $statusCores[$pedido->status] ?? 'bg-gray-100 text-gray-700' }}">
+                                        {{ $statusNomes[$pedido->status] ?? 'Desconhecido' }}
+                                    </span>
+                                </td>
+
+                                <td class="px-6 py-4 text-gray-600 text-sm">
+                                    {{ $pedido->created_at->format('d/m/Y H:i') }}
+                                </td>
+
+                                <td class="px-6 py-4">
+                                    <a href="{{ route('admin.pedidos.show', $pedido->id) }}"
+                                       class="text-blue-600 hover:text-blue-800 font-medium cursor-pointer">
+                                        Ver detalhes
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
 @endsection
