@@ -7,48 +7,97 @@
     </div>
 
     <div class="bg-white rounded-xl shadow p-6 max-w-2xl">
-        <form>
+
+        <form method="POST" action="{{ route('admin.produtos.store') }}">
+            @csrf
+
             <div class="mb-4">
                 <label class="block text-gray-700 mb-2">Nome do produto</label>
-                <input type="text" placeholder="Ex.: Hambúrguer Artesanal"
-                    class="w-full border rounded-lg p-3">
+
+                <input
+                    type="text"
+                    name="name"
+                    value="{{ old('name') }}"
+                    placeholder="Ex.: Hambúrguer Artesanal"
+                    class="w-full border rounded-lg p-3"
+                    required
+                >
+
+                @error('name')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="mb-4">
                 <label class="block text-gray-700 mb-2">Categoria</label>
-                <select class="w-full border rounded-lg p-3">
-                    <option>Selecione uma categoria</option>
+
+                <select name="category_id" class="w-full border rounded-lg p-3" required>
+                    <option value="">Selecione uma categoria</option>
+
+                    @foreach($categorias as $categoria)
+                        <option
+                            value="{{ $categoria->id }}"
+                            @selected(old('category_id') == $categoria->id)
+                        >
+                            {{ $categoria->name }}
+                        </option>
+                    @endforeach
                 </select>
+
+                @error('category_id')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="mb-4">
                 <label class="block text-gray-700 mb-2">Descrição</label>
-                <textarea placeholder="Descreva o produto"
-                    class="w-full border rounded-lg p-3"></textarea>
+
+                <textarea
+                    name="description"
+                    placeholder="Descreva o produto"
+                    class="w-full border rounded-lg p-3"
+                >{{ old('description') }}</textarea>
+
+                @error('description')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="mb-4">
-                <label class="block text-gray-700 mb-2">Preço</label>
-                <input type="number" step="0.01" placeholder="0,00"
-                    class="w-full border rounded-lg p-3">
-            </div>
+                <label class="block text-gray-700 mb-2">Preço (R$)</label>
 
-            <div class="mb-4">
-                <label class="block text-gray-700 mb-2">Imagem do produto</label>
-                <input type="file" accept="image/*"
-                    class="w-full border rounded-lg p-3">
+                <input
+                    type="number"
+                    name="price"
+                    value="{{ old('price') }}"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="Ex.: 25.90"
+                    class="w-full border rounded-lg p-3"
+                    required
+                >
+
+                @error('price')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="flex gap-3">
-                <button type="button" class="bg-orange-600 text-white px-5 py-2 rounded-lg">
+                <button
+                    type="submit"
+                    class="bg-orange-600 text-white px-5 py-2 rounded-lg"
+                >
                     Salvar produto
                 </button>
 
-                <a href="{{ route('admin.produtos.index') }}"
-                   class="border px-5 py-2 rounded-lg">
+                <a
+                    href="{{ route('admin.produtos.index') }}"
+                    class="border px-5 py-2 rounded-lg"
+                >
                     Cancelar
                 </a>
             </div>
         </form>
+
     </div>
 @endsection

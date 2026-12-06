@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,27 +37,22 @@ Route::middleware(['auth', 'admin'])
     ->name('admin.')
     ->group(function () {
 
+        // Dashboard
         Route::get('/', function () {
             return view('admin.dashboard');
         })->name('dashboard');
 
         // Categorias
-        Route::get('/categorias', function () {
-            return view('admin.categorias.index');
-        })->name('categorias.index');
-
-        Route::get('/categorias/create', function () {
-            return view('admin.categorias.create');
-        })->name('categorias.create');
+        Route::resource('categorias', CategoryController::class)
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
         // Produtos
-        Route::get('/produtos', function () {
-            return view('admin.produtos.index');
-        })->name('produtos.index');
+        Route::resource('produtos', ProductController::class)
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
-        Route::get('/produtos/create', function () {
-            return view('admin.produtos.create');
-        })->name('produtos.create');
+        // Clientes
+        Route::resource('clientes', CustomerController::class)
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
         // Ingredientes
         Route::get('/ingredientes', function () {
@@ -87,15 +85,6 @@ Route::middleware(['auth', 'admin'])
             return view('admin.pedidos.show');
         })->whereNumber('pedido')->name('pedidos.show');
 
-        // Clientes
-        Route::get('/clientes', function () {
-            return view('admin.clientes.index');
-        })->name('clientes.index');
-
-        Route::get('/clientes/create', function () {
-            return view('admin.clientes.create');
-        })->name('clientes.create');
-
         // Relatórios
         Route::get('/relatorios', function () {
             return view('admin.relatorios.index');
@@ -109,6 +98,7 @@ Route::middleware(['auth', 'admin'])
 // Área do cliente
 Route::middleware(['auth'])->group(function () {
 
+    // Início da área do cliente
     Route::get('/minha-conta', function () {
         return view('cliente.index');
     })->name('cliente.index');
