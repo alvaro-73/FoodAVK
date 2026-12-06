@@ -1,32 +1,34 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+namespace App\Models;
 
-return new class extends Migration
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Product extends Model
 {
-    public function up(): void
+    protected $fillable = [
+        'category_id',
+        'name',
+        'description',
+        'price',
+        'image',
+        'active',
+    ];
+
+    public function category(): BelongsTo
     {
-        Schema::create('products', function (Blueprint $table) {
-            $table->id();
-
-            $table->foreignId('category_id')
-                ->constrained('categories')
-                ->restrictOnDelete();
-
-            $table->string('name', 150);
-            $table->text('description')->nullable();
-            $table->decimal('price', 10, 2);
-            $table->string('image')->nullable();
-            $table->boolean('active')->default(true);
-
-            $table->timestamps();
-        });
+        return $this->belongsTo(Category::class);
     }
 
-    public function down(): void
+    public function orderItems(): HasMany
     {
-        Schema::dropIfExists('products');
+        return $this->hasMany(OrderItem::class);
     }
-};
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+}
