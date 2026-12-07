@@ -42,6 +42,14 @@
                 Ainda não existem pedidos cadastrados.
             </p>
         @else
+            @php
+                $formasPagamento = [
+                    'dinheiro' => 'Dinheiro',
+                    'pix' => 'PIX',
+                    'cartao' => 'Cartão',
+                ];
+            @endphp
+
             <div class="overflow-x-auto">
                 <table class="w-full text-left">
                     <thead>
@@ -49,6 +57,7 @@
                             <th class="py-3 px-2">Pedido</th>
                             <th class="py-3 px-2">Cliente</th>
                             <th class="py-3 px-2">Origem</th>
+                            <th class="py-3 px-2">Pagamento</th>
                             <th class="py-3 px-2">Total</th>
                             <th class="py-3 px-2">Status</th>
                             <th class="py-3 px-2">Data</th>
@@ -69,6 +78,10 @@
 
                                 <td class="py-3 px-2">
                                     {{ $pedido->source === 'manual' ? 'Manual' : 'Digital' }}
+                                </td>
+
+                                <td class="py-3 px-2">
+                                    {{ $formasPagamento[$pedido->payment_method] ?? 'Não informado' }}
                                 </td>
 
                                 <td class="py-3 px-2">

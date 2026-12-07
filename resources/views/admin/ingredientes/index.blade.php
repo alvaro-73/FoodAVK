@@ -50,6 +50,12 @@
         })->count();
 
         $ativos = $ingredientes->where('active', true)->count();
+
+        $unidadesCusto = [
+            'kg' => 'kg',
+            'L' => 'L',
+            'un' => 'un',
+        ];
     @endphp
 
     <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
@@ -89,7 +95,7 @@
                             <th class="px-5 py-4 text-sm font-semibold text-gray-600">Ingrediente</th>
                             <th class="px-5 py-4 text-sm font-semibold text-gray-600">Estoque atual</th>
                             <th class="px-5 py-4 text-sm font-semibold text-gray-600">Estoque mínimo</th>
-                            <th class="px-5 py-4 text-sm font-semibold text-gray-600">Custo/unidade</th>
+                            <th class="px-5 py-4 text-sm font-semibold text-gray-600">Custo de compra</th>
                             <th class="px-5 py-4 text-sm font-semibold text-gray-600">Situação</th>
                             <th class="px-5 py-4 text-sm font-semibold text-gray-600">Ações</th>
                         </tr>
@@ -102,6 +108,9 @@
                                     && $ingrediente->current_stock <= $ingrediente->minimum_stock;
 
                                 $zerado = (float) $ingrediente->current_stock <= 0;
+
+                                $tipoCusto = $ingrediente->cost_type ?? 'kg';
+                                $unidadeCusto = $unidadesCusto[$tipoCusto] ?? $tipoCusto;
                             @endphp
 
                             <tr class="hover:bg-gray-50">
@@ -136,8 +145,13 @@
                                     {{ $ingrediente->unit }}
                                 </td>
 
-                                <td class="px-5 py-4 text-gray-700">
-                                    R$ {{ number_format((float) $ingrediente->cost_per_unit, 2, ',', '.') }}
+                                <td class="px-5 py-4">
+                                    <span class="font-semibold text-gray-800">
+                                        R$ {{ number_format((float) $ingrediente->cost_per_unit, 2, ',', '.') }}
+                                    </span>
+                                    <span class="text-xs text-gray-500">
+                                        / {{ $unidadeCusto }}
+                                    </span>
                                 </td>
 
                                 <td class="px-5 py-4">
@@ -202,7 +216,6 @@
                             <tr>
                                 <td colspan="7" class="px-5 py-4 bg-gray-50">
 
-                                    {{-- Formulário de movimentação --}}
                                     <div id="movimentacao-{{ $ingrediente->id }}" class="hidden mb-5">
                                         <div class="max-w-2xl">
                                             <h3 class="font-semibold text-gray-800 mb-3">
@@ -273,7 +286,6 @@
                                         </div>
                                     </div>
 
-                                    {{-- Histórico escondido até clicar no nome --}}
                                     <div id="historico-{{ $ingrediente->id }}" class="hidden">
                                         <div class="border-t border-gray-200 pt-4">
                                             <h4 class="font-semibold text-gray-800 mb-3">

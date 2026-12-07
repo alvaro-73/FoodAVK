@@ -7,6 +7,7 @@ use App\Models\Ingredient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class IngredientController extends Controller
 {
@@ -32,10 +33,16 @@ class IngredientController extends Controller
             'name' => ['required', 'string', 'max:255', 'unique:ingredients,name'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'unit' => ['required', Rule::in(['kg', 'g', 'L', 'ml', 'un'])],
+            'cost_type' => ['required', Rule::in(['kg', 'L', 'un'])],
             'current_stock' => ['required', 'numeric', 'min:0'],
             'minimum_stock' => ['required', 'numeric', 'min:0'],
             'cost_per_unit' => ['required', 'numeric', 'min:0'],
         ]);
+
+        $this->validarCompatibilidade(
+            $dados['unit'],
+            $dados['cost_type']
+        );
 
         if ($request->hasFile('image')) {
             $dados['image'] = $request->file('image')
@@ -67,10 +74,16 @@ class IngredientController extends Controller
             ],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'unit' => ['required', Rule::in(['kg', 'g', 'L', 'ml', 'un'])],
+            'cost_type' => ['required', Rule::in(['kg', 'L', 'un'])],
             'current_stock' => ['required', 'numeric', 'min:0'],
             'minimum_stock' => ['required', 'numeric', 'min:0'],
             'cost_per_unit' => ['required', 'numeric', 'min:0'],
         ]);
+
+        $this->validarCompatibilidade(
+            $dados['unit'],
+            $dados['cost_type']
+        );
 
         if ($request->hasFile('image')) {
             if ($ingrediente->image) {
@@ -86,6 +99,21 @@ class IngredientController extends Controller
         return redirect()
             ->route('admin.ingredientes.index')
             ->with('success', 'Ingrediente atualizado com sucesso!');
+    }
+
+    private function validarCompatibilidade(string $unit, string $costType): void
+    {
+        $compatibilidade = [
+            'kg' => ['kg', 'g'],
+            'L' => ['L', 'ml'],
+            'un' => ['un'],
+        ];
+
+        if (!in_array($unit, $compatibilidade[$costType], true)) {
+            throw ValidationException::withMessages([
+                'cost_type' => 'O tipo de custo selecionado não corresponde à unidade de medida do estoque.',
+            ]);
+        }
     }
 
     public function destroy(Ingredient $ingrediente)

@@ -15,6 +15,7 @@ class Ingredient extends Model
         'current_stock',
         'minimum_stock',
         'cost_per_unit',
+        'cost_type',
         'active',
     ];
 

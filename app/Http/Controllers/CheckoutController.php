@@ -8,8 +8,8 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class CheckoutController extends Controller
 {
@@ -19,6 +19,7 @@ class CheckoutController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['required', 'string', 'max:20'],
             'fulfillment_type' => ['required', 'in:delivery,pickup'],
+            'payment_method' => ['required', 'in:dinheiro,pix,cartao'],
             'delivery_address' => [
                 'nullable',
                 'required_if:fulfillment_type,delivery',
@@ -30,6 +31,7 @@ class CheckoutController extends Controller
         ]);
 
         $carrinho = session()->get('foodavk_cart', []);
+        $usuario = $request->user();
 
         if (empty($carrinho)) {
             return redirect()
@@ -37,7 +39,7 @@ class CheckoutController extends Controller
                 ->with('error', 'Seu carrinho está vazio.');
         }
 
-        $pedido = DB::transaction(function () use ($dados, $carrinho) {
+        $pedido = DB::transaction(function () use ($dados, $carrinho, $usuario) {
 
             $ids = array_map('intval', array_keys($carrinho));
 
@@ -83,14 +85,27 @@ class CheckoutController extends Controller
                 ];
             }
 
-            $customer = Customer::firstOrNew([
-                'name' => $dados['name'],
-                'phone' => $dados['phone'],
-            ]);
+            if ($usuario) {
+                $customer = Customer::firstOrNew([
+                    'user_id' => $usuario->id,
+                ]);
+            } else {
+                $customer = Customer::firstOrNew([
+                    'name' => $dados['name'],
+                    'phone' => $dados['phone'],
+                ]);
+            }
 
-            $customer->address = $dados['fulfillment_type'] === 'delivery'
-                ? $dados['delivery_address']
-                : null;
+            $customer->name = $dados['name'];
+            $customer->phone = $dados['phone'];
+
+            if ($dados['fulfillment_type'] === 'delivery') {
+                $customer->address = $dados['delivery_address'];
+            }
+
+            if ($usuario) {
+                $customer->user_id = $usuario->id;
+            }
 
             $customer->save();
 
@@ -112,6 +127,7 @@ class CheckoutController extends Controller
                 'total' => $subtotal,
                 'notes' => $dados['notes'] ?? null,
                 'fulfillment_type' => $dados['fulfillment_type'],
+                'payment_method' => $dados['payment_method'],
                 'delivery_address' => $dados['fulfillment_type'] === 'delivery'
                     ? $dados['delivery_address']
                     : null,

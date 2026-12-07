@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\IngredientMovementController;
 use App\Http\Controllers\Admin\ProductRecipeController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\StorefrontController;
+use App\Http\Controllers\Cliente\ClientePedidoController;
+use App\Http\Controllers\Cliente\ClientePerfilController;
 
 /*
 |--------------------------------------------------------------------------
@@ -184,17 +186,17 @@ Route::middleware('auth')->group(function () {
         return view('cliente.index');
     })->name('cliente.index');
 
-    Route::get('/meus-pedidos', function () {
-        return view('cliente.pedidos');
-    })->name('cliente.pedidos');
+    Route::get('/meus-pedidos', [ClientePedidoController::class, 'index'])
+        ->name('cliente.pedidos');
 
-    Route::get('/meus-pedidos/{pedido}', function ($pedido) {
-        return view('cliente.pedido-show', compact('pedido'));
-    })->name('cliente.pedido-show');
+    Route::get('/meus-pedidos/{pedido}', [ClientePedidoController::class, 'show'])
+        ->name('cliente.pedido-show');
 
-    Route::get('/meu-perfil', function () {
-        return view('cliente.perfil');
-    })->name('cliente.perfil');
+    Route::get('/meu-perfil', [ClientePerfilController::class, 'edit'])
+        ->name('cliente.perfil');
+
+    Route::put('/meu-perfil', [ClientePerfilController::class, 'update'])
+        ->name('cliente.perfil.update');
 });
 
 /*

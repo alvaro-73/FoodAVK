@@ -4,6 +4,10 @@
 
 @section('content')
 
+@php
+    $clienteLogado = auth()->user()?->customer;
+@endphp
+
 <div class="min-h-screen bg-slate-50 px-5 py-12">
 
     <div class="mx-auto max-w-5xl">
@@ -30,6 +34,7 @@
         @if($errors->any())
             <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
                 <p class="font-bold">Não foi possível finalizar o pedido:</p>
+
                 <ul class="mt-2 list-inside list-disc">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -58,6 +63,12 @@
                         Seus dados
                     </h2>
 
+                    @auth
+                        <p class="mt-2 text-sm text-green-700">
+                            Seus dados da conta foram preenchidos automaticamente.
+                        </p>
+                    @endauth
+
                     <div class="mt-6 grid gap-5 sm:grid-cols-2">
 
                         <div class="sm:col-span-2">
@@ -67,7 +78,7 @@
 
                             <input type="text"
                                 name="name"
-                                value="{{ old('name') }}"
+                                value="{{ old('name', auth()->user()?->name) }}"
                                 required
                                 maxlength="150"
                                 placeholder="Digite seu nome"
@@ -81,7 +92,7 @@
 
                             <input type="tel"
                                 name="phone"
-                                value="{{ old('phone') }}"
+                                value="{{ old('phone', $clienteLogado?->phone) }}"
                                 required
                                 maxlength="20"
                                 placeholder="(85) 99999-9999"
@@ -102,6 +113,7 @@
                     <div class="mt-5 grid gap-4 sm:grid-cols-2">
 
                         <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-orange-500">
+
                             <input type="radio"
                                 name="fulfillment_type"
                                 value="delivery"
@@ -113,13 +125,16 @@
                                 <span class="block font-bold text-slate-800">
                                     🚚 Entrega
                                 </span>
+
                                 <span class="text-sm text-slate-500">
                                     Receba no seu endereço
                                 </span>
                             </div>
+
                         </label>
 
                         <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-orange-500">
+
                             <input type="radio"
                                 name="fulfillment_type"
                                 value="pickup"
@@ -131,14 +146,17 @@
                                 <span class="block font-bold text-slate-800">
                                     🏪 Retirada
                                 </span>
+
                                 <span class="text-sm text-slate-500">
                                     Retire no estabelecimento
                                 </span>
                             </div>
+
                         </label>
 
                     </div>
 
+                    {{-- ENDEREÇO --}}
                     <div id="delivery-fields" class="mt-6 space-y-5">
 
                         <div>
@@ -151,7 +169,7 @@
                                 rows="3"
                                 maxlength="2000"
                                 placeholder="Rua, número, bairro e cidade"
-                                class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">{{ old('delivery_address') }}</textarea>
+                                class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">{{ old('delivery_address', $clienteLogado?->address) }}</textarea>
                         </div>
 
                         <div>
@@ -168,6 +186,74 @@
                         </div>
 
                     </div>
+
+                </section>
+
+                {{-- FORMA DE PAGAMENTO --}}
+                <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+                    <h2 class="text-xl font-black text-slate-900">
+                        Forma de pagamento
+                    </h2>
+
+                    <p class="mt-1 text-sm text-slate-500">
+                        Como deseja pagar seu pedido?
+                    </p>
+
+                    <div class="mt-5 grid gap-4 sm:grid-cols-3">
+
+                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-orange-500">
+
+                            <input type="radio"
+                                name="payment_method"
+                                value="dinheiro"
+                                {{ old('payment_method') === 'dinheiro' ? 'checked' : '' }}
+                                required
+                                class="h-5 w-5 accent-orange-600">
+
+                            <span class="font-bold text-slate-800">
+                                💵 Dinheiro
+                            </span>
+
+                        </label>
+
+                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-orange-500">
+
+                            <input type="radio"
+                                name="payment_method"
+                                value="pix"
+                                {{ old('payment_method') === 'pix' ? 'checked' : '' }}
+                                required
+                                class="h-5 w-5 accent-orange-600">
+
+                            <span class="font-bold text-slate-800">
+                                PIX
+                            </span>
+
+                        </label>
+
+                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-orange-500">
+
+                            <input type="radio"
+                                name="payment_method"
+                                value="cartao"
+                                {{ old('payment_method') === 'cartao' ? 'checked' : '' }}
+                                required
+                                class="h-5 w-5 accent-orange-600">
+
+                            <span class="font-bold text-slate-800">
+                                💳 Cartão
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                    @error('payment_method')
+                        <p class="mt-3 text-sm font-medium text-red-600">
+                            {{ $message }}
+                        </p>
+                    @enderror
 
                 </section>
 
@@ -188,7 +274,7 @@
 
             </div>
 
-            {{-- RESUMO --}}
+            {{-- RESUMO DO PEDIDO --}}
             <aside class="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
                 <h2 class="text-xl font-black text-slate-900">
@@ -231,6 +317,7 @@
                                 <p class="font-bold text-slate-800">
                                     {{ $produto->name }}
                                 </p>
+
                                 <p class="text-slate-500">
                                     {{ $quantidade }} unidade(s)
                                 </p>

@@ -33,6 +33,12 @@
             'completed' => 'bg-gray-100 text-gray-800',
             'cancelled' => 'bg-red-100 text-red-800',
         ];
+
+        $formasPagamento = [
+            'dinheiro' => 'Dinheiro',
+            'pix' => 'PIX',
+            'cartao' => 'Cartão',
+        ];
     @endphp
 
     @if (session('success'))
@@ -176,6 +182,13 @@
                         <span class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-semibold {{ $statusCores[$pedido->status] ?? 'bg-gray-100 text-gray-700' }}">
                             {{ $statusNomes[$pedido->status] ?? 'Desconhecido' }}
                         </span>
+                    </div>
+
+                    <div>
+                        <p class="text-sm text-gray-500">Forma de pagamento</p>
+                        <p class="font-medium text-gray-800">
+                            {{ $formasPagamento[$pedido->payment_method] ?? 'Não informado' }}
+                        </p>
                     </div>
 
                     <div>

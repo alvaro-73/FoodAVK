@@ -2,9 +2,12 @@
 
 @section('admin-content')
     <div class="mb-6">
-        <h2 class="text-2xl font-bold text-gray-800">Fichas Técnicas</h2>
+        <h2 class="text-2xl font-bold text-gray-800">
+            Fichas Técnicas
+        </h2>
+
         <p class="mt-1 text-gray-600">
-            Gerencie os ingredientes utilizados em cada produto.
+            Gerencie os ingredientes e acompanhe o custo de cada receita.
         </p>
     </div>
 
@@ -39,13 +42,6 @@
 
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($produtos as $produto)
-                        @php
-                            $custo = $produto->ingredients->sum(function ($ingrediente) {
-                                return (float) $ingrediente->pivot->quantity
-                                    * (float) $ingrediente->cost_per_unit;
-                            });
-                        @endphp
-
                         <tr>
                             <td class="px-6 py-4">
                                 <span class="font-medium text-gray-800">
@@ -58,8 +54,10 @@
                                 {{ $produto->ingredients->count() === 1 ? 'ingrediente' : 'ingredientes' }}
                             </td>
 
-                            <td class="px-6 py-4 font-medium text-gray-800">
-                                R$ {{ number_format($custo, 2, ',', '.') }}
+                            <td class="px-6 py-4">
+                                <span class="font-bold text-gray-800">
+                                    R$ {{ number_format((float) $produto->recipe_total_cost, 2, ',', '.') }}
+                                </span>
                             </td>
 
                             <td class="px-6 py-4 text-right">
