@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\OrderTrackingController;
+use App\Http\Controllers\CheckoutController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
@@ -11,6 +13,7 @@ use App\Http\Controllers\Admin\IngredientController;
 use App\Http\Controllers\Admin\IngredientMovementController;
 use App\Http\Controllers\Admin\ProductRecipeController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\StorefrontController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,21 +25,45 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::get('/cardapio', function () {
-    return view('cardapio.index');
-})->name('cardapio.index');
+// Cardápio público
+Route::get('/cardapio', [StorefrontController::class, 'index'])
+    ->name('cardapio.index');
 
+// Carrinho: redireciona para o cardápio e solicita a abertura do painel lateral
 Route::get('/carrinho', function () {
-    return view('cardapio.carrinho');
+    return redirect()->route('cardapio.index', [
+        'carrinho' => 'abrir',
+    ]);
 })->name('carrinho.index');
 
+// Ações do carrinho
+Route::post('/carrinho/adicionar', [StorefrontController::class, 'addToCart'])
+    ->name('carrinho.adicionar');
+
+Route::patch('/carrinho/atualizar', [StorefrontController::class, 'updateCart'])
+    ->name('carrinho.atualizar');
+
+Route::delete('/carrinho/remover', [StorefrontController::class, 'removeFromCart'])
+    ->name('carrinho.remover');
+
+// Checkout
 Route::get('/finalizar-pedido', function () {
-    return view('cardapio.finalizar');
+    $carrinho = session()->get('foodavk_cart', []);
+
+    if (empty($carrinho)) {
+        return redirect()->route('cardapio.index')
+            ->with('error', 'Adicione produtos antes de finalizar o pedido.');
+    }
+
+    return view('cardapio.checkout');
 })->name('pedido.finalizar');
 
-Route::get('/acompanhar-pedido', function () {
-    return view('cardapio.acompanhar');
-})->name('pedido.acompanhar');
+Route::post('/finalizar-pedido', [CheckoutController::class, 'store'])
+    ->name('pedido.store');
+
+// Acompanhamento
+Route::get('/acompanhar-pedido', [OrderTrackingController::class, 'show'])
+    ->name('pedido.acompanhar');
 
 /*
 |--------------------------------------------------------------------------
@@ -50,9 +77,8 @@ Route::middleware(['auth', 'admin'])
     ->group(function () {
 
         // Dashboard
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
 
         // Categorias
         Route::resource('categorias', CategoryController::class)
@@ -69,6 +95,18 @@ Route::middleware(['auth', 'admin'])
         // Ingredientes
         Route::resource('ingredientes', IngredientController::class)
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+
+        // PDF geral
+        Route::get(
+            '/relatorios/pdf',
+            [ReportController::class, 'exportarGeralPdf']
+        )->name('relatorios.geral.pdf');
+
+        // CSV geral
+        Route::get(
+            '/relatorios/csv',
+            [ReportController::class, 'exportarGeralCsv']
+        )->name('relatorios.geral.csv');
 
         // Ativar e desativar ingredientes
         Route::patch(
@@ -121,6 +159,17 @@ Route::middleware(['auth', 'admin'])
             '/relatorios',
             [ReportController::class, 'index']
         )->name('relatorios.index');
+
+        Route::get(
+            '/relatorios/vendas',
+            [ReportController::class, 'show']
+        )->name('relatorios.show');
+
+        // PDF de vendas
+        Route::get(
+            '/relatorios/vendas/pdf',
+            [ReportController::class, 'exportPdf']
+        )->name('relatorios.pdf');
     });
 
 /*

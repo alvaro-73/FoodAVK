@@ -3,76 +3,299 @@
 @section('title', 'Finalizar Pedido - FoodAVK')
 
 @section('content')
-<div class="min-h-screen bg-gray-50 p-6">
-    <div class="max-w-4xl mx-auto">
 
-        <h1 class="text-3xl font-bold text-gray-800 mb-2">
-            Finalizar Pedido
-        </h1>
+<div class="min-h-screen bg-slate-50 px-5 py-12">
 
-        <p class="text-gray-500 mb-8">
-            Informe os dados necessários para concluir seu pedido.
-        </p>
+    <div class="mx-auto max-w-5xl">
 
-        <div class="bg-white rounded-xl shadow p-6 mb-6">
-            <h2 class="text-lg font-semibold text-gray-800 mb-4">
-                Dados de entrega
-            </h2>
+        <a href="{{ route('cardapio.index') }}"
+            class="text-sm font-semibold text-orange-600 hover:underline">
+            ← Voltar ao cardápio
+        </a>
 
-            <form>
-                <div class="mb-4">
-                    <label class="block text-gray-700 mb-2">Endereço</label>
-                    <input type="text" placeholder="Rua, número e bairro"
-                        class="w-full border rounded-lg p-3">
-                </div>
+        <div class="mb-8 mt-6">
+            <span class="text-sm font-bold uppercase tracking-widest text-orange-600">
+                Última etapa
+            </span>
 
-                <div class="mb-4">
-                    <label class="block text-gray-700 mb-2">Complemento</label>
-                    <input type="text" placeholder="Apartamento, referência etc."
-                        class="w-full border rounded-lg p-3">
-                </div>
+            <h1 class="mt-2 text-3xl font-black text-slate-900">
+                Finalizar pedido
+            </h1>
 
-                <div class="mb-4">
-                    <label class="block text-gray-700 mb-2">Forma de recebimento</label>
-                    <select class="w-full border rounded-lg p-3">
-                        <option value="">Selecione</option>
-                        <option value="delivery">Entrega</option>
-                        <option value="pickup">Retirada no estabelecimento</option>
-                    </select>
-                </div>
-
-                <div class="mb-4">
-                    <label class="block text-gray-700 mb-2">Observações</label>
-                    <textarea rows="3" placeholder="Alguma orientação para o restaurante?"
-                        class="w-full border rounded-lg p-3"></textarea>
-                </div>
-
-                <div class="border-t pt-5 mt-6">
-                    <h3 class="font-semibold text-gray-800 mb-3">
-                        Resumo do pedido
-                    </h3>
-
-                    <p class="text-gray-500">Os produtos do carrinho aparecerão aqui.</p>
-
-                    <p class="text-xl font-bold text-gray-800 mt-4">
-                        Total: R$ 0,00
-                    </p>
-                </div>
-
-                <div class="flex gap-3 mt-6">
-                    <button type="button"
-                        class="bg-orange-600 text-white px-5 py-3 rounded-lg">
-                        Confirmar pedido
-                    </button>
-
-                    <a href="{{ route('carrinho.index') }}"
-                        class="border px-5 py-3 rounded-lg">
-                        Voltar ao carrinho
-                    </a>
-                </div>
-            </form>
+            <p class="mt-2 text-slate-500">
+                Informe seus dados para concluir sua compra.
+            </p>
         </div>
 
+        @if($errors->any())
+            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                <p class="font-bold">Não foi possível finalizar o pedido:</p>
+                <ul class="mt-2 list-inside list-disc">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="mb-6 rounded-xl bg-red-50 p-4 text-red-700">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        <form action="{{ route('pedido.store') }}" method="POST"
+            class="grid gap-8 lg:grid-cols-3">
+
+            @csrf
+
+            {{-- DADOS DO CLIENTE --}}
+            <div class="space-y-6 lg:col-span-2">
+
+                <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+                    <h2 class="text-xl font-black text-slate-900">
+                        Seus dados
+                    </h2>
+
+                    <div class="mt-6 grid gap-5 sm:grid-cols-2">
+
+                        <div class="sm:col-span-2">
+                            <label class="mb-2 block text-sm font-bold text-slate-700">
+                                Nome completo *
+                            </label>
+
+                            <input type="text"
+                                name="name"
+                                value="{{ old('name') }}"
+                                required
+                                maxlength="150"
+                                placeholder="Digite seu nome"
+                                class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label class="mb-2 block text-sm font-bold text-slate-700">
+                                Telefone / WhatsApp *
+                            </label>
+
+                            <input type="tel"
+                                name="phone"
+                                value="{{ old('phone') }}"
+                                required
+                                maxlength="20"
+                                placeholder="(85) 99999-9999"
+                                class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                        </div>
+
+                    </div>
+
+                </section>
+
+                {{-- RECEBIMENTO --}}
+                <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+                    <h2 class="text-xl font-black text-slate-900">
+                        Como deseja receber?
+                    </h2>
+
+                    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+
+                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-orange-500">
+                            <input type="radio"
+                                name="fulfillment_type"
+                                value="delivery"
+                                {{ old('fulfillment_type', 'delivery') === 'delivery' ? 'checked' : '' }}
+                                onchange="atualizarRecebimento()"
+                                class="h-5 w-5 accent-orange-600">
+
+                            <div>
+                                <span class="block font-bold text-slate-800">
+                                    🚚 Entrega
+                                </span>
+                                <span class="text-sm text-slate-500">
+                                    Receba no seu endereço
+                                </span>
+                            </div>
+                        </label>
+
+                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-orange-500">
+                            <input type="radio"
+                                name="fulfillment_type"
+                                value="pickup"
+                                {{ old('fulfillment_type') === 'pickup' ? 'checked' : '' }}
+                                onchange="atualizarRecebimento()"
+                                class="h-5 w-5 accent-orange-600">
+
+                            <div>
+                                <span class="block font-bold text-slate-800">
+                                    🏪 Retirada
+                                </span>
+                                <span class="text-sm text-slate-500">
+                                    Retire no estabelecimento
+                                </span>
+                            </div>
+                        </label>
+
+                    </div>
+
+                    <div id="delivery-fields" class="mt-6 space-y-5">
+
+                        <div>
+                            <label class="mb-2 block text-sm font-bold text-slate-700">
+                                Endereço completo *
+                            </label>
+
+                            <textarea name="delivery_address"
+                                id="delivery_address"
+                                rows="3"
+                                maxlength="2000"
+                                placeholder="Rua, número, bairro e cidade"
+                                class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">{{ old('delivery_address') }}</textarea>
+                        </div>
+
+                        <div>
+                            <label class="mb-2 block text-sm font-bold text-slate-700">
+                                Complemento / Referência
+                            </label>
+
+                            <input type="text"
+                                name="delivery_complement"
+                                maxlength="255"
+                                value="{{ old('delivery_complement') }}"
+                                placeholder="Ex.: próximo à praça"
+                                class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                        </div>
+
+                    </div>
+
+                </section>
+
+                {{-- OBSERVAÇÕES --}}
+                <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+                    <h2 class="text-xl font-black text-slate-900">
+                        Observações
+                    </h2>
+
+                    <textarea name="notes"
+                        rows="3"
+                        maxlength="2000"
+                        placeholder="Alguma informação adicional sobre seu pedido?"
+                        class="mt-5 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">{{ old('notes') }}</textarea>
+
+                </section>
+
+            </div>
+
+            {{-- RESUMO --}}
+            <aside class="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+                <h2 class="text-xl font-black text-slate-900">
+                    Seu pedido
+                </h2>
+
+                @php
+                    $carrinho = session()->get('foodavk_cart', []);
+                    $ids = array_map('intval', array_keys($carrinho));
+
+                    $produtos = \App\Models\Product::whereIn('id', $ids)
+                        ->where('active', true)
+                        ->whereHas('category', function ($query) {
+                            $query->where('active', true);
+                        })
+                        ->get()
+                        ->keyBy('id');
+
+                    $subtotal = 0;
+                @endphp
+
+                <div class="mt-5 space-y-4">
+
+                    @foreach($carrinho as $id => $quantidade)
+
+                        @php
+                            $produto = $produtos->get((int) $id);
+
+                            if (!$produto) {
+                                continue;
+                            }
+
+                            $totalItem = (float) $produto->price * (int) $quantidade;
+                            $subtotal += $totalItem;
+                        @endphp
+
+                        <div class="flex justify-between gap-3 text-sm">
+
+                            <div>
+                                <p class="font-bold text-slate-800">
+                                    {{ $produto->name }}
+                                </p>
+                                <p class="text-slate-500">
+                                    {{ $quantidade }} unidade(s)
+                                </p>
+                            </div>
+
+                            <span class="font-bold text-slate-800">
+                                R$ {{ number_format($totalItem, 2, ',', '.') }}
+                            </span>
+
+                        </div>
+
+                    @endforeach
+
+                </div>
+
+                <div class="my-5 border-t border-slate-200"></div>
+
+                <div class="flex justify-between text-lg font-black">
+                    <span>Total</span>
+
+                    <span class="text-orange-600">
+                        R$ {{ number_format($subtotal, 2, ',', '.') }}
+                    </span>
+                </div>
+
+                <p class="mt-3 text-xs leading-5 text-slate-500">
+                    O valor será confirmado com base nos preços atuais dos produtos.
+                </p>
+
+                <button type="submit"
+                    class="mt-7 w-full rounded-xl bg-orange-600 px-5 py-4 font-bold text-white transition hover:bg-orange-700">
+                    Confirmar pedido
+                </button>
+
+                <p class="mt-4 text-center text-xs text-slate-400">
+                    Seu pedido será enviado ao restaurante para confirmação.
+                </p>
+
+            </aside>
+
+        </form>
+
     </div>
+
 </div>
+
+<script>
+    function atualizarRecebimento() {
+        const tipo = document.querySelector(
+            'input[name="fulfillment_type"]:checked'
+        )?.value;
+
+        const campos = document.getElementById('delivery-fields');
+        const endereco = document.getElementById('delivery_address');
+
+        if (tipo === 'delivery') {
+            campos.classList.remove('hidden');
+            endereco.required = true;
+        } else {
+            campos.classList.add('hidden');
+            endereco.required = false;
+        }
+    }
+
+    atualizarRecebimento();
+</script>
+
 @endsection

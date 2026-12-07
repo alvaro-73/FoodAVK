@@ -18,6 +18,9 @@ class Order extends Model
         'notes',
         'stock_deducted_at',
         'stock_restored_at',
+        'fulfillment_type',
+        'delivery_address',
+        'delivery_complement',
     ];
 
     protected function casts(): array
