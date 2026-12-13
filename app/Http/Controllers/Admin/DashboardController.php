@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Customer;
-use App\Models\OrderItem;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -17,8 +15,7 @@ class DashboardController extends Controller
         $hoje = now();
 
         // VENDAS
-        $totalVendas = Order::where('status', 'completed')
-            ->sum('total');
+        $totalVendas = Order::where('status', 'completed')->sum('total');
 
         $inicioSemanaAtual = $hoje->copy()->startOfWeek();
         $fimSemanaAtual = $hoje->copy()->endOfWeek();
@@ -27,17 +24,11 @@ class DashboardController extends Controller
         $fimSemanaAnterior = $inicioSemanaAtual->copy()->subSecond();
 
         $vendasSemanaAtual = Order::where('status', 'completed')
-            ->whereBetween('created_at', [
-                $inicioSemanaAtual,
-                $fimSemanaAtual,
-            ])
+            ->whereBetween('created_at', [$inicioSemanaAtual, $fimSemanaAtual])
             ->sum('total');
 
         $vendasSemanaAnterior = Order::where('status', 'completed')
-            ->whereBetween('created_at', [
-                $inicioSemanaAnterior,
-                $fimSemanaAnterior,
-            ])
+            ->whereBetween('created_at', [$inicioSemanaAnterior, $fimSemanaAnterior])
             ->sum('total');
 
         $variacaoVendas = $vendasSemanaAnterior > 0
@@ -46,7 +37,6 @@ class DashboardController extends Controller
 
         // PEDIDOS
         $totalPedidos = Order::count();
-
         $pedidosPendentes = Order::where('status', 'pending')->count();
 
         $pedidosPorStatus = Order::select('status')
@@ -56,53 +46,45 @@ class DashboardController extends Controller
 
         // PRODUTOS
         $totalProdutos = Product::count();
-
         $produtosAtivos = Product::where('active', true)->count();
 
         // CLIENTES
         $totalClientes = Customer::count();
 
-        // GRÁFICO SEMANAL
-        $vendasDiarias = Order::where('status', 'completed')
-            ->whereBetween('created_at', [
-                $inicioSemanaAtual,
-                $fimSemanaAtual,
-            ])
-            ->selectRaw('DAYOFWEEK(created_at) as dia')
-            ->selectRaw('SUM(total) as faturamento')
-            ->groupBy('dia')
-            ->pluck('faturamento', 'dia');
+        // GRÁFICO SEMANAL - COMPATÍVEL COM SQLITE
+        $vendasDaSemana = Order::where('status', 'completed')
+            ->whereBetween('created_at', [$inicioSemanaAtual, $fimSemanaAtual])
+            ->get(['created_at', 'total']);
 
-        // MySQL: domingo = 1, segunda = 2, ..., sábado = 7
         $diasSemana = [
-            2 => 'Seg',
-            3 => 'Ter',
-            4 => 'Qua',
-            5 => 'Qui',
-            6 => 'Sex',
-            7 => 'Sáb',
-            1 => 'Dom',
+            1 => 'Seg',
+            2 => 'Ter',
+            3 => 'Qua',
+            4 => 'Qui',
+            5 => 'Sex',
+            6 => 'Sáb',
+            7 => 'Dom',
         ];
+
+        $valoresDiarios = array_fill(1, 7, 0);
+
+        foreach ($vendasDaSemana as $venda) {
+            $dia = \Carbon\Carbon::parse($venda->created_at)->dayOfWeekIso;
+            $valoresDiarios[$dia] += (float) $venda->total;
+        }
 
         $graficoSemanal = [];
 
         foreach ($diasSemana as $numero => $nome) {
             $graficoSemanal[] = [
                 'label' => $nome,
-                'valor' => (float) ($vendasDiarias[$numero] ?? 0),
+                'valor' => $valoresDiarios[$numero],
             ];
         }
 
         // GRÁFICO MENSAL
         $inicioMes = $hoje->copy()->startOfMonth();
         $fimMes = $hoje->copy()->endOfMonth();
-
-        $vendasMensais = Order::where('status', 'completed')
-            ->whereBetween('created_at', [$inicioMes, $fimMes])
-            ->selectRaw('WEEK(created_at, 1) as semana')
-            ->selectRaw('SUM(total) as faturamento')
-            ->groupBy('semana')
-            ->pluck('faturamento', 'semana');
 
         $graficoMensal = [];
 
@@ -116,8 +98,8 @@ class DashboardController extends Controller
 
             $valor = Order::where('status', 'completed')
                 ->whereBetween('created_at', [
-                    $inicioPeriodo->startOfDay(),
-                    $fimPeriodo->endOfDay(),
+                    $inicioPeriodo->copy()->startOfDay(),
+                    $fimPeriodo->copy()->endOfDay(),
                 ])
                 ->sum('total');
 

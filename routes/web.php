@@ -31,6 +31,10 @@ Route::get('/', function () {
 Route::get('/cardapio', [StorefrontController::class, 'index'])
     ->name('cardapio.index');
 
+// Tela para consultar o acompanhamento do pedido
+Route::get('/cardapio/consultar', function () {
+    return view('cardapio.consultar');
+})->name('cardapio.consultar');
 // Carrinho: redireciona para o cardápio e solicita a abertura do painel lateral
 Route::get('/carrinho', function () {
     return redirect()->route('cardapio.index', [

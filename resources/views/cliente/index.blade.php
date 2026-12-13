@@ -1,142 +1,189 @@
+
 @extends('layouts.cliente')
 
 @section('cliente-content')
 
-    <div class="mb-8">
-        <div class="bg-gradient-to-r from-orange-600 to-orange-500 rounded-2xl p-8 text-white shadow-lg">
-            <span class="text-sm font-semibold uppercase tracking-wider text-orange-100">
-                Área do cliente
+<div class="space-y-8">
+
+    {{-- BOAS-VINDAS --}}
+    <section class="relative overflow-hidden rounded-3xl bg-[#641E2B] p-7 sm:p-10 text-white shadow-lg">
+
+        <div class="absolute -right-12 -top-16 w-56 h-56 rounded-full border-[30px] border-white/5"></div>
+        <div class="absolute -right-10 -bottom-24 w-52 h-52 rounded-full bg-white/5"></div>
+
+        <div class="relative z-10 max-w-2xl">
+
+            <span class="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-[#E8C8B9]">
+                <span>✦</span> Área do cliente
             </span>
 
-            <h2 class="text-3xl font-black mt-2">
+            <h2 class="text-3xl sm:text-4xl font-extrabold mt-4">
                 Minha Conta
             </h2>
 
-            <p class="mt-3 text-orange-50">
-                Bem-vindo ao FoodAVK! O que deseja fazer hoje?
+            <p class="mt-3 text-[#F1DDD5] text-base sm:text-lg leading-relaxed">
+                Bem-vindo ao FoodAVK! Estamos aqui para tornar sua experiência mais prática e especial.
             </p>
 
-            <div class="mt-6">
-                <a href="{{ route('cardapio.index') }}"
-                   class="inline-flex items-center gap-2 bg-white text-orange-600 font-bold px-5 py-3 rounded-xl hover:bg-orange-50 transition shadow">
-                    Explorar cardápio
-                    <span>→</span>
-                </a>
-            </div>
+            <a href="{{ route('cardapio.index') }}"
+               class="inline-flex items-center gap-3 mt-7 bg-[#FFF9F0] text-[#641E2B] font-bold px-6 py-3.5 rounded-xl hover:bg-[#F1E2D3] hover:-translate-y-0.5 transition duration-300 shadow-md">
+                <span>🍔</span>
+                Explorar cardápio
+                <span>→</span>
+            </a>
+
         </div>
-    </div>
+    </section>
 
-    <div class="mb-5">
-        <h3 class="text-xl font-bold text-gray-800">
-            Acesso rápido
-        </h3>
-        <p class="text-gray-500 text-sm mt-1">
-            Encontre facilmente os principais recursos da sua conta.
-        </p>
-    </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+    {{-- TÍTULO DAS OPÇÕES --}}
+    <section>
 
-        {{-- Cardápio --}}
-        <a href="{{ route('cardapio.index') }}"
-           class="group bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
-
-            <div class="w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-2xl group-hover:bg-orange-600 group-hover:text-white transition">
-                🍔
-            </div>
-
-            <h4 class="font-bold text-gray-800 text-lg mt-5">
-                Cardápio
-            </h4>
-
-            <p class="text-gray-500 text-sm mt-2 leading-relaxed">
-                Explore nossos produtos e escolha seus favoritos.
-            </p>
-
-            <div class="mt-5 text-orange-600 font-semibold text-sm flex items-center gap-2">
-                Acessar cardápio <span>→</span>
-            </div>
-        </a>
-
-        {{-- Carrinho --}}
-        <a href="{{ route('carrinho.index') }}"
-           class="group bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
-
-            <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl group-hover:bg-blue-600 group-hover:text-white transition">
-                🛒
-            </div>
-
-            <h4 class="font-bold text-gray-800 text-lg mt-5">
-                Meu carrinho
-            </h4>
-
-            <p class="text-gray-500 text-sm mt-2 leading-relaxed">
-                Confira seus itens e finalize sua compra.
-            </p>
-
-            <div class="mt-5 text-blue-600 font-semibold text-sm flex items-center gap-2">
-                Ver carrinho <span>→</span>
-            </div>
-        </a>
-
-        {{-- Meus pedidos --}}
-        <a href="{{ route('cliente.pedidos') }}"
-           class="group bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
-
-            <div class="w-14 h-14 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center text-2xl group-hover:bg-green-600 group-hover:text-white transition">
-                📋
-            </div>
-
-            <h4 class="font-bold text-gray-800 text-lg mt-5">
-                Meus pedidos
-            </h4>
-
-            <p class="text-gray-500 text-sm mt-2 leading-relaxed">
-                Consulte seu histórico e os detalhes das suas compras.
-            </p>
-
-            <div class="mt-5 text-green-600 font-semibold text-sm flex items-center gap-2">
-                Consultar pedidos <span>→</span>
-            </div>
-        </a>
-
-        {{-- Acompanhar pedido --}}
-        <a href="{{ route('pedido.acompanhar') }}"
-           class="group bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
-
-            <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-2xl group-hover:bg-purple-600 group-hover:text-white transition">
-                📦
-            </div>
-
-            <h4 class="font-bold text-gray-800 text-lg mt-5">
-                Acompanhar pedido
-            </h4>
-
-            <p class="text-gray-500 text-sm mt-2 leading-relaxed">
-                Veja em que etapa está o seu pedido.
-            </p>
-
-            <div class="mt-5 text-purple-600 font-semibold text-sm flex items-center gap-2">
-                Acompanhar agora <span>→</span>
-            </div>
-        </a>
-
-    </div>
-
-    <div class="mt-8 bg-orange-50 border border-orange-100 rounded-2xl p-5">
-        <div class="flex items-start gap-3">
-            <span class="text-2xl">💡</span>
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6">
 
             <div>
-                <h4 class="font-bold text-gray-800">
+                <span class="text-xs font-bold uppercase tracking-widest text-[#9A6262]">
+                    Tudo em um só lugar
+                </span>
+
+                <h3 class="text-2xl font-extrabold text-[#3D2525] mt-2">
+                    Acesso rápido
+                </h3>
+
+                <p class="text-[#81766F] text-sm mt-2">
+                    Escolha o que deseja acessar na sua conta.
+                </p>
+            </div>
+
+            <span class="text-sm text-[#9A6262] font-medium">
+                4 opções disponíveis
+            </span>
+
+        </div>
+
+
+        {{-- CARDS --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+
+            {{-- CARDÁPIO --}}
+            <a href="{{ route('cardapio.index') }}"
+               class="group bg-[#FFFCF6] border border-[#E8D9C9] rounded-2xl p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 hover:border-[#641E2B]/40 transition duration-300">
+
+                <div class="w-14 h-14 rounded-2xl bg-[#F0DFD5] flex items-center justify-center text-3xl group-hover:bg-[#641E2B] transition duration-300">
+                    🍔
+                </div>
+
+                <h4 class="font-bold text-[#4A2929] text-lg mt-5">
+                    Cardápio
+                </h4>
+
+                <p class="text-[#81766F] text-sm mt-2 leading-relaxed">
+                    Explore nossos produtos e escolha seus favoritos.
+                </p>
+
+                <div class="mt-6 pt-4 border-t border-[#EDE3D9] flex items-center justify-between text-[#641E2B] font-bold text-sm">
+                    Acessar cardápio
+                    <span class="text-xl group-hover:translate-x-1 transition">→</span>
+                </div>
+            </a>
+
+
+            {{-- CARRINHO --}}
+            <a href="{{ route('carrinho.index') }}"
+               class="group bg-[#FFFCF6] border border-[#E8D9C9] rounded-2xl p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 hover:border-[#641E2B]/40 transition duration-300">
+
+                <div class="w-14 h-14 rounded-2xl bg-[#F0DFD5] flex items-center justify-center text-3xl group-hover:bg-[#641E2B] transition duration-300">
+                    🛒
+                </div>
+
+                <h4 class="font-bold text-[#4A2929] text-lg mt-5">
+                    Meu carrinho
+                </h4>
+
+                <p class="text-[#81766F] text-sm mt-2 leading-relaxed">
+                    Confira seus itens e finalize sua compra.
+                </p>
+
+                <div class="mt-6 pt-4 border-t border-[#EDE3D9] flex items-center justify-between text-[#641E2B] font-bold text-sm">
+                    Ver carrinho
+                    <span class="text-xl group-hover:translate-x-1 transition">→</span>
+                </div>
+            </a>
+
+
+            {{-- MEUS PEDIDOS --}}
+            <a href="{{ route('cliente.pedidos') }}"
+               class="group bg-[#FFFCF6] border border-[#E8D9C9] rounded-2xl p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 hover:border-[#641E2B]/40 transition duration-300">
+
+                <div class="w-14 h-14 rounded-2xl bg-[#F0DFD5] flex items-center justify-center text-3xl group-hover:bg-[#641E2B] transition duration-300">
+                    📋
+                </div>
+
+                <h4 class="font-bold text-[#4A2929] text-lg mt-5">
+                    Meus pedidos
+                </h4>
+
+                <p class="text-[#81766F] text-sm mt-2 leading-relaxed">
+                    Consulte seu histórico e os detalhes das suas compras.
+                </p>
+
+                <div class="mt-6 pt-4 border-t border-[#EDE3D9] flex items-center justify-between text-[#641E2B] font-bold text-sm">
+                    Consultar pedidos
+                    <span class="text-xl group-hover:translate-x-1 transition">→</span>
+                </div>
+            </a>
+
+
+            {{-- ACOMPANHAR PEDIDO --}}
+            <a href="{{ route('pedido.acompanhar') }}"
+               class="group bg-[#FFFCF6] border border-[#E8D9C9] rounded-2xl p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 hover:border-[#641E2B]/40 transition duration-300">
+
+                <div class="w-14 h-14 rounded-2xl bg-[#F0DFD5] flex items-center justify-center text-3xl group-hover:bg-[#641E2B] transition duration-300">
+                    📦
+                </div>
+
+                <h4 class="font-bold text-[#4A2929] text-lg mt-5">
+                    Acompanhar pedido
+                </h4>
+
+                <p class="text-[#81766F] text-sm mt-2 leading-relaxed">
+                    Veja em que etapa está o seu pedido.
+                </p>
+
+                <div class="mt-6 pt-4 border-t border-[#EDE3D9] flex items-center justify-between text-[#641E2B] font-bold text-sm">
+                    Acompanhar agora
+                    <span class="text-xl group-hover:translate-x-1 transition">→</span>
+                </div>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    {{-- DICA FOODAVK --}}
+    <section class="bg-[#F2E7D9] border border-[#E5D3C0] rounded-2xl p-6">
+
+        <div class="flex items-start gap-4">
+
+            <div class="w-12 h-12 shrink-0 rounded-xl bg-[#641E2B] text-white flex items-center justify-center text-2xl">
+                💡
+            </div>
+
+            <div>
+                <h4 class="font-bold text-[#4A2929] text-lg">
                     Dica FoodAVK
                 </h4>
 
-                <p class="text-sm text-gray-600 mt-1">
-                    Faça seu pedido pelo cardápio digital e acompanhe todas as atualizações pela sua conta.
+                <p class="text-sm text-[#75665D] mt-2 leading-relaxed">
+                    Faça seu pedido pelo cardápio digital e acompanhe todas as atualizações diretamente pela sua conta.
                 </p>
             </div>
+
         </div>
-    </div>
+
+    </section>
+
+</div>
 
 @endsection

@@ -9,9 +9,9 @@ class OrderTrackingController extends Controller
 {
     public function show(Request $request)
     {
-        $numero = $request->query('pedido');
+        $numero = trim($request->query('pedido', ''));
 
-        if (!$numero) {
+        if (empty($numero)) {
             return view('cardapio.consultar');
         }
 
@@ -20,9 +20,11 @@ class OrderTrackingController extends Controller
             ->first();
 
         if (!$pedido) {
-            return back()->withErrors([
-                'pedido' => 'Não encontramos esse pedido. Confira o número e tente novamente.',
-            ]);
+            return redirect()
+                ->route('cardapio.consultar')
+                ->withErrors([
+                    'pedido' => 'Não encontramos esse pedido. Confira o número e tente novamente.'
+                ]);
         }
 
         return view('cardapio.acompanhar', compact('pedido'));
