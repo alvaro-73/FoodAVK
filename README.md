@@ -1,195 +1,106 @@
-# FoodAVK — Sistema de Gerenciamento para Restaurantes
+# 🍔 FoodAVK — Sistema de Gerenciamento de Restaurante
 
-O **FoodAVK** é um sistema web de gerenciamento para restaurantes, desenvolvido para facilitar o controle de produtos, clientes, pedidos, estoque, fichas técnicas e vendas.
+## 📌 Sobre o Projeto
 
-A plataforma possui uma área administrativa para gerenciamento do restaurante e uma área destinada aos clientes, com cardápio digital, carrinho e acompanhamento de pedidos.
+O **FoodAVK** é um sistema web de gerenciamento de restaurante, desenvolvido como projeto acadêmico, com o objetivo de facilitar a administração de estabelecimentos alimentícios e melhorar a experiência dos clientes.
 
----
+A plataforma permite que os clientes visualizem o cardápio, consultem produtos, adicionem itens ao carrinho e acompanhem seus pedidos.
 
-## Funcionalidades implementadas
+Além disso, possui uma área administrativa que permite gerenciar as principais informações do restaurante.
 
-### Administração
+### Principais funcionalidades
 
-- Dashboard administrativo com indicadores e resumo das vendas.
-- Cadastro, edição, ativação e desativação de produtos.
-- Gerenciamento de ingredientes.
-- Controle de estoque e movimentações.
-- Cadastro e gerenciamento de fichas técnicas.
-- Cálculo automático do custo dos ingredientes por receita.
-- Relatórios de vendas, pedidos, produtos e estoque.
-- Exportação de relatórios em PDF e CSV.
-- Gerenciamento de pedidos e atualização de seus status.
-- Visualização da forma de pagamento informada pelo cliente.
+**Área do Cliente:**
+- Visualização do cardápio;
+- Consulta de produtos e categorias;
+- Adição e remoção de produtos do carrinho;
+- Realização de pedidos;
+- Acompanhamento do status dos pedidos;
+- Cadastro e acesso de clientes.
 
-### Pedidos e estoque
-
-- Registro de pedidos realizados pelo cardápio.
-- Cadastro de pedidos manualmente pela administração.
-- Acompanhamento dos pedidos por status.
-- Baixa automática dos ingredientes quando o pedido passa para o status **Em preparação**.
-- Verificação de estoque disponível antes da baixa.
-- Restauração dos ingredientes quando um pedido com estoque já baixado é cancelado.
-- Histórico das movimentações de estoque vinculado aos pedidos.
-- Proteção contra exclusão de produtos e ingredientes que possuem vínculos ou histórico.
-
-### Fichas técnicas e custos
-
-- Associação de ingredientes aos produtos.
-- Cadastro do custo de compra por quilograma (kg), litro (L) ou unidade (un).
-- Conversão automática de kg para g e de L para ml.
-- Cálculo do custo individual dos ingredientes utilizados.
-- Cálculo do custo total dos ingredientes de cada receita.
-- Exibição do custo das receitas na listagem de fichas técnicas.
-
-### Área do cliente
-
-- Cadastro de contas de clientes.
-- Login e autenticação.
-- Página Minha Conta.
-- Edição dos dados do perfil.
-- Cardápio digital.
-- Carrinho de compras.
-- Finalização de pedidos.
-- Preenchimento automático dos dados de clientes autenticados.
-- Armazenamento do endereço de entrega na conta.
-- Escolha entre retirada e entrega.
-- Seleção da forma de pagamento: dinheiro, PIX ou cartão.
-- Histórico de pedidos da própria conta.
-- Visualização dos detalhes dos pedidos.
-- Acompanhamento de pedidos.
-
-### Pedidos sem login
-
-O sistema também permite que visitantes realizem pedidos sem criar uma conta.
-
-Os pedidos de visitantes não são associados automaticamente a contas de clientes. O histórico da área do cliente exibe somente os pedidos vinculados à conta autenticada.
+**Área Administrativa:**
+- Dashboard com visão geral do restaurante;
+- Gerenciamento de produtos;
+- Gerenciamento de categorias;
+- Gerenciamento de clientes;
+- Gerenciamento de pedidos;
+- Gerenciamento de ingredientes;
+- Consulta de relatórios;
+- Atualização do status dos pedidos.
 
 ---
 
-## Tecnologias utilizadas
+## 👥 Integrantes
 
-- **PHP 8.5**
-- **Laravel 13**
-- **MySQL / MariaDB**
-- **HTML5**
-- **CSS3**
-- **JavaScript**
-- **Tailwind CSS**
-- **Node.js**
-- **npm**
-- **Composer**
-- **Git e GitHub**
+- **Ana Karoline da Silva Chagas — N3.L**
+- **Alvaro Carvalho Pessoa — N1**
 
 ---
 
-## Requisitos para executar o projeto
+## 💻 Tecnologias Utilizadas
 
-Antes de começar, instale:
+As seguintes tecnologias foram utilizadas no desenvolvimento do projeto:
 
-- XAMPP, com Apache e MySQL/MariaDB.
-- PHP 8.5 ou versão compatível com o Laravel 13.
-- Composer.
-- Node.js e npm.
-- Git.
-
-É necessário que as extensões PHP exigidas pelo Laravel e pelas dependências do projeto estejam habilitadas.
+| Tecnologia | Utilização |
+|---|---|
+| PHP 8.5.13 | Linguagem de programação do sistema |
+| Laravel 13.45.0 | Framework para desenvolvimento web |
+| HTML5 | Estruturação das páginas |
+| CSS3 | Estilização e identidade visual |
+| JavaScript | Interatividade das páginas |
+| Blade | Sistema de templates do Laravel |
+| SQLite | Banco de dados |
+| Composer | Gerenciamento de dependências PHP |
+| Node.js e NPM | Gerenciamento de dependências JavaScript |
+| Vite | Compilação dos arquivos CSS e JavaScript |
+| Git e GitHub | Controle de versão e hospedagem do código |
 
 ---
 
-# Instalação e execução no Windows
+## ⚙️ Pré-requisitos
 
-## 1. Clonar o repositório
+Antes de executar o projeto, é necessário ter instalado na máquina:
 
-Abra o CMD ou terminal e execute:
+- **PHP:** versão 8.4.1 ou superior;
+- **Composer:** gerenciador de dependências do PHP;
+- **Node.js:** versão compatível com o Vite;
+- **NPM:** gerenciador de pacotes do Node.js;
+- **Git:** para clonar o repositório;
+- **SQLite:** banco de dados utilizado pelo projeto.
+
+Também é recomendado utilizar o Visual Studio Code para visualizar e editar os arquivos do projeto.
+
+---
+
+## 🚀 Como Rodar o Projeto
+
+Siga os passos abaixo para instalar e executar o FoodAVK em sua máquina.
+
+### 1. Clonar o repositório
+
+Abra o terminal e execute:
 
 ```bash
 git clone https://github.com/alvaro-73/FoodAVK.git
 ```
 
-## 2. Entrar na pasta do projeto
+Entre na pasta do projeto:
 
 ```bash
 cd FoodAVK
 ```
 
-Se estiver utilizando o XAMPP, o projeto deve ficar dentro de:
+### 2. Instalar as dependências do PHP
 
-```text
-C:\xampp\htdocs\FoodAVK
-```
-
-## 3. Instalar as dependências do PHP
-
-Execute:
+Execute o comando:
 
 ```bash
 composer install
 ```
 
-Esse comando instala as dependências necessárias do Laravel.
+Esse comando instala todas as dependências necessárias para o funcionamento do Laravel.
 
-## 4. Configurar o arquivo de ambiente
-
-Crie o arquivo `.env` utilizando o arquivo de exemplo:
-
-```cmd
-copy .env.example .env
-```
-
-Gere a chave da aplicação:
-
-```bash
-php artisan key:generate
-```
-
-O arquivo `.env` contém as configurações locais do projeto. Não compartilhe esse arquivo nem envie suas credenciais ao GitHub.
-
-## 5. Criar o banco de dados
-
-1. Abra o XAMPP.
-2. Inicie o Apache e o MySQL.
-3. Acesse o phpMyAdmin:
-
-```text
-http://localhost/phpmyadmin
-```
-
-4. Crie um banco de dados com o nome:
-
-```text
-foodavk
-```
-
-Utilize a codificação `utf8mb4_unicode_ci`, se disponível.
-
-## 6. Configurar a conexão com o banco
-
-Abra o arquivo `.env` e configure:
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=foodavk
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-Caso seu MySQL utilize outra senha ou usuário, ajuste os valores conforme sua instalação.
-
-## 7. Executar as migrations
-
-Com o banco de dados criado e configurado, execute:
-
-```bash
-php artisan migrate
-```
-
-Esse comando cria as tabelas necessárias para o funcionamento do sistema, incluindo as estruturas de usuários, clientes, produtos, pedidos, ingredientes, estoque e fichas técnicas.
-
-**Importante:** se o banco já possuir dados, não utilize `php artisan migrate:fresh`, pois esse comando apaga as tabelas e os dados existentes.
-
-## 8. Instalar as dependências do frontend
+### 3. Instalar as dependências do JavaScript
 
 Execute:
 
@@ -197,74 +108,92 @@ Execute:
 npm install
 ```
 
-Depois, gere os arquivos de frontend:
+Esse comando instala as dependências utilizadas pelo Vite e pelos arquivos de front-end.
 
-```bash
-npm run build
+### 4. Configurar o arquivo de ambiente
+
+Crie uma cópia do arquivo de configuração:
+
+**Windows (PowerShell):**
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-O comando de build prepara os arquivos CSS e JavaScript utilizados pela aplicação.
+### 5. Gerar a chave da aplicação
 
-## 9. Criar o link de armazenamento
+Execute:
 
-Para permitir a exibição de imagens armazenadas no disco público, execute:
+```bash
+php artisan key:generate
+```
+
+Esse comando gera a chave de segurança necessária para o funcionamento da aplicação Laravel.
+
+### 6. Configurar o banco de dados
+
+O projeto utiliza SQLite.
+
+Crie o arquivo do banco de dados:
+
+**Windows (PowerShell):**
+
+```powershell
+New-Item -ItemType File -Path .\database\database.sqlite -Force
+```
+
+No arquivo `.env`, configure:
+
+```env
+DB_CONNECTION=sqlite
+DB_DATABASE=database/database.sqlite
+```
+
+Em seguida, execute as migrações:
+
+```bash
+php artisan migrate
+```
+
+Esse comando cria as tabelas necessárias para armazenar as informações do sistema.
+
+### 7. Configurar o armazenamento de imagens
+
+Execute:
 
 ```bash
 php artisan storage:link
 ```
 
-Esse comando cria o link entre `storage/app/public` e `public/storage`.
+Esse comando cria o link simbólico necessário para disponibilizar os arquivos armazenados na pasta pública.
 
-## 10. Executar o sistema
+### 8. Compilar os arquivos do projeto
 
-Abra o XAMPP e verifique se os serviços Apache e MySQL estão iniciados.
+Execute:
 
-Acesse o sistema pelo navegador:
-
-```text
-http://localhost/FoodAVK/public
+```bash
+npm run build
 ```
 
-**Não é necessário executar `php artisan serve` quando estiver utilizando o Apache do XAMPP.**
+Esse comando prepara os arquivos CSS e JavaScript para utilização na aplicação.
 
----
+### 9. Iniciar o servidor
 
-# Executando o projeto novamente
+Para iniciar o servidor local do Laravel, execute:
 
-Depois que o projeto estiver instalado, para utilizá-lo novamente basta:
-
-1. Abrir o XAMPP.
-2. Iniciar Apache e MySQL.
-3. Verificar se o banco `foodavk` está disponível.
-4. Abrir o navegador.
-5. Acessar:
-
-```text
-http://localhost/FoodAVK/public
+```bash
+php artisan serve
 ```
 
-Não é necessário executar novamente `composer install`, `npm install` ou as migrations a cada inicialização.
+Após iniciar, acesse o sistema pelo navegador:
+
+**http://127.0.0.1:8000**
 
 ---
 
-# Comandos úteis
+## 📂 Estrutura do Projeto
 
-| Comando | Finalidade |
-|---|---|
-| `composer install` | Instala dependências PHP |
-| `npm install` | Instala dependências frontend |
-| `npm run build` | Gera os arquivos de frontend |
-| `php artisan migrate` | Executa migrations pendentes |
-| `php artisan migrate:status` | Consulta o estado das migrations |
-| `php artisan storage:link` | Cria o link de armazenamento |
-| `php artisan route:list` | Lista as rotas da aplicação |
-| `php artisan optimize:clear` | Limpa os caches do Laravel |
-| `php artisan cache:clear` | Limpa o cache da aplicação |
-| `php artisan config:clear` | Limpa o cache de configuração |
-
----
-
-# Estrutura do projeto
+O projeto possui a seguinte estrutura principal:
 
 ```text
 FoodAVK/
@@ -272,92 +201,51 @@ FoodAVK/
 ├── app/
 │   ├── Http/
 │   │   └── Controllers/
-│   │       ├── Admin/
-│   │       └── Cliente/
 │   └── Models/
-│
-├── bootstrap/
-│
-├── config/
 │
 ├── database/
 │   ├── migrations/
-│   ├── factories/
-│   └── seeders/
+│   ├── seeders/
+│   └── database.sqlite
 │
 ├── public/
-│   ├── css/
-│   ├── images/
+│   ├── imagens/
 │   ├── build/
-│   └── index.php
+│   └── storage/
 │
 ├── resources/
 │   ├── css/
 │   ├── js/
 │   └── views/
-│       ├── admin/
-│       ├── cliente/
-│       ├── cardapio/
-│       └── layouts/
 │
 ├── routes/
 │   └── web.php
 │
 ├── storage/
 │
-├── tests/
-│
-├── .env
 ├── .env.example
 ├── artisan
 ├── composer.json
 ├── package.json
-└── vite.config.js
+└── README.md
 ```
 
 ---
 
-# Banco de dados
+## 🎨 Identidade Visual
 
-O sistema utiliza o banco de dados `foodavk`, com tabelas gerenciadas por migrations do Laravel.
+O FoodAVK possui uma identidade visual baseada em tons de bordô, vermelho e creme, buscando transmitir uma aparência moderna, organizada e agradável.
 
-Entre as principais estruturas estão:
-
-- Usuários e autenticação.
-- Clientes.
-- Produtos.
-- Ingredientes.
-- Fichas técnicas e relacionamento entre produtos e ingredientes.
-- Pedidos.
-- Itens dos pedidos.
-- Movimentações de estoque.
-
-As migrations permitem criar e atualizar a estrutura do banco de maneira organizada.
+O sistema foi desenvolvido com interfaces específicas para clientes e administradores, facilitando a navegação e a utilização das funcionalidades.
 
 ---
 
-# Observações importantes
+## 🎯 Objetivo Final
 
-- O sistema permite pedidos com ou sem autenticação.
-- Os pedidos de clientes autenticados ficam vinculados às suas respectivas contas.
-- A baixa automática de ingredientes depende da configuração das fichas técnicas.
-- As quantidades das fichas técnicas devem utilizar a mesma unidade cadastrada para o estoque do ingrediente.
-- As formas de pagamento disponíveis são registradas no pedido, mas ainda não representam uma integração com serviços de pagamento online.
-- O custo calculado nas fichas técnicas considera os ingredientes cadastrados, não incluindo automaticamente despesas como energia, mão de obra, embalagens ou outros custos operacionais.
-- Para executar o projeto em outro computador, é necessário configurar o `.env` e criar o banco de dados local.
+O objetivo do FoodAVK é oferecer uma solução digital para restaurantes, reunindo funcionalidades de atendimento ao cliente e gerenciamento administrativo em uma única plataforma.
+
+O projeto também proporciona a aplicação prática dos conhecimentos adquiridos durante o curso, envolvendo desenvolvimento web, banco de dados, organização de código e controle de versão com Git e GitHub.
 
 ---
 
-# Repositório
-
-GitHub: https://github.com/alvaro-73/FoodAVK
-
----
-
-# Equipe
-
-Projeto desenvolvido em colaboração por **Álvaro e Karol**.
-
----
-
-**FoodAVK — Sistema de Gerenciamento para Restaurantes.**
+**FoodAVK — Tecnologia e praticidade para o seu restaurante! 🍔**
