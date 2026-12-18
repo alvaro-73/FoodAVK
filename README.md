@@ -4,9 +4,9 @@
 
 O **FoodAVK** é um sistema web de gerenciamento de restaurante, desenvolvido como projeto acadêmico, com o objetivo de facilitar a administração de estabelecimentos alimentícios e melhorar a experiência dos clientes.
 
-A plataforma permite que os clientes visualizem o cardápio, consultem produtos, adicionem itens ao carrinho e acompanhem seus pedidos.
+A plataforma permite que os clientes visualizem o cardápio, consultem produtos, adicionem itens ao carrinho, realizem pedidos e acompanhem seu andamento.
 
-Além disso, possui uma área administrativa que permite gerenciar as principais informações do restaurante.
+Além disso, possui uma área administrativa para gerenciar produtos, ingredientes, estoque, pedidos, clientes e relatórios.
 
 ### Principais funcionalidades
 
@@ -15,18 +15,27 @@ Além disso, possui uma área administrativa que permite gerenciar as principais
 - Consulta de produtos e categorias;
 - Adição e remoção de produtos do carrinho;
 - Realização de pedidos;
-- Acompanhamento do status dos pedidos;
-- Cadastro e acesso de clientes.
+- Escolha entre entrega e retirada;
+- Seleção da forma de pagamento;
+- Cadastro e acesso de clientes;
+- Edição dos dados do perfil;
+- Preenchimento automático dos dados no checkout;
+- Histórico e acompanhamento de pedidos.
 
 **Área Administrativa:**
-- Dashboard com visão geral do restaurante;
-- Gerenciamento de produtos;
-- Gerenciamento de categorias;
+- Dashboard com indicadores do restaurante;
+- Gerenciamento de produtos e categorias;
 - Gerenciamento de clientes;
 - Gerenciamento de pedidos;
 - Gerenciamento de ingredientes;
-- Consulta de relatórios;
-- Atualização do status dos pedidos.
+- Controle de estoque;
+- Movimentações de estoque;
+- Baixa automática de ingredientes conforme as fichas técnicas;
+- Restauração do estoque em pedidos cancelados, quando aplicável;
+- Fichas técnicas dos produtos;
+- Cálculo do custo dos ingredientes das receitas;
+- Relatórios de vendas, pedidos, produtos e estoque;
+- Exportação de relatórios em PDF e CSV.
 
 ---
 
@@ -39,44 +48,43 @@ Além disso, possui uma área administrativa que permite gerenciar as principais
 
 ## 💻 Tecnologias Utilizadas
 
-As seguintes tecnologias foram utilizadas no desenvolvimento do projeto:
-
 | Tecnologia | Utilização |
 |---|---|
-| PHP 8.5.13 | Linguagem de programação do sistema |
-| Laravel 13.45.0 | Framework para desenvolvimento web |
+| PHP 8.5.13 | Linguagem de programação |
+| Laravel 13.45.0 | Framework de desenvolvimento web |
+| MariaDB 10.11.19 | Banco de dados |
 | HTML5 | Estruturação das páginas |
-| CSS3 | Estilização e identidade visual |
-| JavaScript | Interatividade das páginas |
+| CSS3 | Estilização |
+| JavaScript | Interatividade |
 | Blade | Sistema de templates do Laravel |
-| SQLite | Banco de dados |
+| Tailwind CSS | Estilização das interfaces |
 | Composer | Gerenciamento de dependências PHP |
-| Node.js e NPM | Gerenciamento de dependências JavaScript |
+| Node.js e NPM | Dependências JavaScript |
 | Vite | Compilação dos arquivos CSS e JavaScript |
-| Git e GitHub | Controle de versão e hospedagem do código |
+| Git e GitHub | Controle de versão |
 
 ---
 
 ## ⚙️ Pré-requisitos
 
-Antes de executar o projeto, é necessário ter instalado na máquina:
+Antes de executar o projeto, é necessário ter instalado:
 
-- **PHP:** versão 8.4.1 ou superior;
-- **Composer:** gerenciador de dependências do PHP;
-- **Node.js:** versão compatível com o Vite;
-- **NPM:** gerenciador de pacotes do Node.js;
-- **Git:** para clonar o repositório;
-- **SQLite:** banco de dados utilizado pelo projeto.
+- PHP 8.4.1 ou superior;
+- Composer;
+- Node.js e NPM;
+- MariaDB ou MySQL compatível;
+- Git;
+- Extensões PHP necessárias para o Laravel e para o MariaDB.
 
-Também é recomendado utilizar o Visual Studio Code para visualizar e editar os arquivos do projeto.
+O Visual Studio Code é recomendado para editar e visualizar os arquivos.
 
 ---
 
-## 🚀 Como Rodar o Projeto
+# 🚀 Como Rodar o Projeto
 
-Siga os passos abaixo para instalar e executar o FoodAVK em sua máquina.
+O FoodAVK pode ser executado tanto no Windows quanto no Linux.
 
-### 1. Clonar o repositório
+## 1. Clonar o repositório
 
 Abra o terminal e execute:
 
@@ -84,35 +92,31 @@ Abra o terminal e execute:
 git clone https://github.com/alvaro-73/FoodAVK.git
 ```
 
-Entre na pasta do projeto:
+Entre na pasta:
 
 ```bash
 cd FoodAVK
 ```
 
-### 2. Instalar as dependências do PHP
-
-Execute o comando:
+## 2. Instalar as dependências do PHP
 
 ```bash
 composer install
 ```
 
-Esse comando instala todas as dependências necessárias para o funcionamento do Laravel.
+Esse comando instala as dependências necessárias para o funcionamento do Laravel.
 
-### 3. Instalar as dependências do JavaScript
-
-Execute:
+## 3. Instalar as dependências do JavaScript
 
 ```bash
 npm install
 ```
 
-Esse comando instala as dependências utilizadas pelo Vite e pelos arquivos de front-end.
+Esse comando instala as dependências utilizadas pelo Vite e pelo front-end.
 
-### 4. Configurar o arquivo de ambiente
+## 4. Configurar o arquivo de ambiente
 
-Crie uma cópia do arquivo de configuração:
+É necessário criar o arquivo `.env` a partir do modelo `.env.example`.
 
 **Windows (PowerShell):**
 
@@ -120,34 +124,42 @@ Crie uma cópia do arquivo de configuração:
 Copy-Item .env.example .env
 ```
 
-### 5. Gerar a chave da aplicação
+**Linux:**
 
-Execute:
+```bash
+cp .env.example .env
+```
+
+## 5. Gerar a chave da aplicação
 
 ```bash
 php artisan key:generate
 ```
 
-Esse comando gera a chave de segurança necessária para o funcionamento da aplicação Laravel.
+Esse comando gera a chave de segurança necessária para o Laravel.
 
-### 6. Configurar o banco de dados
+## 6. Configurar o banco de dados
 
-O projeto utiliza SQLite.
+O projeto utiliza **MariaDB**, com o banco de dados chamado `foodavk`.
 
-Crie o arquivo do banco de dados:
+Primeiro, inicie o serviço do MariaDB e crie o banco de dados:
 
-**Windows (PowerShell):**
-
-```powershell
-New-Item -ItemType File -Path .\database\database.sqlite -Force
+```sql
+CREATE DATABASE foodavk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-No arquivo `.env`, configure:
+Depois, abra o arquivo `.env` e configure os dados de conexão:
 
 ```env
-DB_CONNECTION=sqlite
-DB_DATABASE=database/database.sqlite
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=foodavk
+DB_USERNAME=root
+DB_PASSWORD=
 ```
+
+Caso seu banco utilize outro usuário ou senha, altere os valores conforme sua configuração.
 
 Em seguida, execute as migrações:
 
@@ -157,7 +169,7 @@ php artisan migrate
 
 Esse comando cria as tabelas necessárias para armazenar as informações do sistema.
 
-### 7. Configurar o armazenamento de imagens
+## 7. Configurar o armazenamento de imagens
 
 Execute:
 
@@ -167,9 +179,7 @@ php artisan storage:link
 
 Esse comando cria o link simbólico necessário para disponibilizar os arquivos armazenados na pasta pública.
 
-### 8. Compilar os arquivos do projeto
-
-Execute:
+## 8. Compilar os arquivos do projeto
 
 ```bash
 npm run build
@@ -177,23 +187,146 @@ npm run build
 
 Esse comando prepara os arquivos CSS e JavaScript para utilização na aplicação.
 
-### 9. Iniciar o servidor
+## 9. Iniciar o servidor
 
-Para iniciar o servidor local do Laravel, execute:
+O Laravel possui um servidor local que pode ser utilizado nos dois sistemas operacionais.
+
+Execute:
 
 ```bash
 php artisan serve
 ```
 
-Após iniciar, acesse o sistema pelo navegador:
+Depois, acesse:
+
+**http://127.0.0.1:8000**
+
+---
+
+# 🪟 Executando no Windows com XAMPP
+
+O projeto também pode ser executado utilizando o XAMPP.
+
+1. Instale o XAMPP com PHP e MariaDB.
+2. Coloque a pasta `FoodAVK` dentro de `C:\xampp\htdocs`.
+3. Inicie o Apache e o MySQL pelo painel do XAMPP.
+4. Crie o banco de dados `foodavk` pelo phpMyAdmin.
+5. Configure o arquivo `.env` conforme as informações do banco.
+6. Abra o CMD dentro da pasta do projeto.
+7. Execute as migrações e a compilação dos arquivos, caso ainda não tenha feito:
+
+```bash
+php artisan migrate
+npm run build
+```
+
+Acesse pelo navegador:
+
+**http://localhost/FoodAVK/public**
+
+---
+
+# 🐧 Executando no Linux (Ubuntu/Debian)
+
+## 1. Atualizar os pacotes
+
+```bash
+sudo apt update
+sudo apt upgrade -y
+```
+
+## 2. Instalar as dependências do sistema
+
+```bash
+sudo apt install php php-cli php-mysql php-xml php-mbstring php-curl php-zip php-bcmath php-gd unzip git mariadb-server -y
+```
+
+**Observação:** confira se a versão do PHP instalada atende ao requisito do projeto (PHP 8.4.1 ou superior).
+
+Composer e Node.js/NPM também precisam estar instalados. Caso não estejam, instale versões compatíveis seguindo as instruções oficiais:
+
+- Composer: https://getcomposer.org/download/
+- Node.js: https://nodejs.org/
+
+## 3. Iniciar o MariaDB
+
+```bash
+sudo systemctl enable --now mariadb
+```
+
+## 4. Criar o banco de dados
+
+Acesse o MariaDB:
+
+```bash
+sudo mariadb
+```
+
+Execute:
+
+```sql
+CREATE DATABASE foodavk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Depois:
+
+```sql
+CREATE USER 'foodavk'@'localhost' IDENTIFIED BY 'sua_senha';
+GRANT ALL PRIVILEGES ON foodavk.* TO 'foodavk'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+No arquivo `.env`, utilize:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=foodavk
+DB_USERNAME=foodavk
+DB_PASSWORD=sua_senha
+```
+
+Substitua `sua_senha` pela senha definida na criação do usuário.
+
+## 5. Instalar as dependências do projeto
+
+Dentro da pasta FoodAVK:
+
+```bash
+composer install
+npm install
+```
+
+## 6. Configurar a aplicação
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Configure o `.env` com os dados do MariaDB e execute:
+
+```bash
+php artisan migrate
+php artisan storage:link
+npm run build
+```
+
+## 7. Iniciar o sistema
+
+```bash
+php artisan serve
+```
+
+Acesse:
 
 **http://127.0.0.1:8000**
 
 ---
 
 ## 📂 Estrutura do Projeto
-
-O projeto possui a seguinte estrutura principal:
 
 ```text
 FoodAVK/
@@ -205,11 +338,9 @@ FoodAVK/
 │
 ├── database/
 │   ├── migrations/
-│   ├── seeders/
-│   └── database.sqlite
+│   └── seeders/
 │
 ├── public/
-│   ├── imagens/
 │   ├── build/
 │   └── storage/
 │
@@ -236,7 +367,7 @@ FoodAVK/
 
 O FoodAVK possui uma identidade visual baseada em tons de bordô, vermelho e creme, buscando transmitir uma aparência moderna, organizada e agradável.
 
-O sistema foi desenvolvido com interfaces específicas para clientes e administradores, facilitando a navegação e a utilização das funcionalidades.
+O sistema possui interfaces específicas para clientes e administradores, facilitando a navegação e a utilização das funcionalidades.
 
 ---
 
