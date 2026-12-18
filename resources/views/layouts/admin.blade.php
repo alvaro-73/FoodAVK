@@ -1,5 +1,4 @@
-
-@extends('layouts.app')
+ @extends('layouts.app')
 
 @section('title', 'Painel Administrativo - FoodAVK')
 
@@ -91,6 +90,14 @@
                class="flex items-center gap-3 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition">
                 <span class="text-lg">▥</span>
                 <span class="font-medium">Relatórios</span>
+            </a>
+
+            {{-- ADMINISTRADORES --}}
+            <a href="{{ route('admin.administradores.index') }}"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+               {{ request()->routeIs('admin.administradores.*') ? 'bg-[#B52E35] text-white shadow-lg' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                <span class="text-lg">♙</span>
+                <span class="font-medium">Administradores</span>
             </a>
 
             <a href="{{ route('cardapio.index') }}"

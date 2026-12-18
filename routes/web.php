@@ -4,6 +4,7 @@ use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\CheckoutController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
@@ -31,11 +32,12 @@ Route::get('/', function () {
 Route::get('/cardapio', [StorefrontController::class, 'index'])
     ->name('cardapio.index');
 
-// Tela para consultar o acompanhamento do pedido
+// Consulta de acompanhamento do pedido
 Route::get('/cardapio/consultar', function () {
     return view('cardapio.consultar');
 })->name('cardapio.consultar');
-// Carrinho: redireciona para o cardápio e solicita a abertura do painel lateral
+
+// Carrinho
 Route::get('/carrinho', function () {
     return redirect()->route('cardapio.index', [
         'carrinho' => 'abrir',
@@ -71,6 +73,7 @@ Route::post('/finalizar-pedido', [CheckoutController::class, 'store'])
 Route::get('/acompanhar-pedido', [OrderTrackingController::class, 'show'])
     ->name('pedido.acompanhar');
 
+
 /*
 |--------------------------------------------------------------------------
 | Rotas administrativas
@@ -85,6 +88,20 @@ Route::middleware(['auth', 'admin'])
         // Dashboard
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
+
+        // Gerenciamento de administradores
+        Route::get('/administradores', [AdminController::class, 'index'])
+            ->name('administradores.index');
+
+        Route::patch(
+            '/administradores/{usuario}/promover',
+            [AdminController::class, 'promover']
+        )->name('administradores.promover');
+
+        Route::patch(
+            '/administradores/{usuario}/rebaixar',
+            [AdminController::class, 'rebaixar']
+        )->name('administradores.rebaixar');
 
         // Categorias
         Route::resource('categorias', CategoryController::class)
@@ -178,6 +195,7 @@ Route::middleware(['auth', 'admin'])
         )->name('relatorios.pdf');
     });
 
+
 /*
 |--------------------------------------------------------------------------
 | Rotas do cliente
@@ -203,6 +221,7 @@ Route::middleware('auth')->group(function () {
         ->name('cliente.perfil.update');
 });
 
+
 /*
 |--------------------------------------------------------------------------
 | Perfil do usuário
@@ -220,6 +239,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 });
+
 
 /*
 |--------------------------------------------------------------------------
