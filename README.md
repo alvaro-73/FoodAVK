@@ -6,7 +6,7 @@ O **FoodAVK** é um sistema web de gerenciamento de restaurante, desenvolvido co
 
 A plataforma permite que os clientes visualizem o cardápio, consultem produtos, adicionem itens ao carrinho, realizem pedidos e acompanhem seu andamento.
 
-Além disso, possui uma área administrativa para gerenciar produtos, ingredientes, estoque, pedidos, clientes e relatórios.
+Além disso, possui uma área administrativa para gerenciar produtos, ingredientes, estoque, pedidos, clientes, administradores e relatórios.
 
 ### Principais funcionalidades
 
@@ -26,10 +26,12 @@ Além disso, possui uma área administrativa para gerenciar produtos, ingredient
 - Dashboard com indicadores do restaurante;
 - Gerenciamento de produtos e categorias;
 - Gerenciamento de clientes;
+- Gerenciamento de administradores;
+- Promoção de clientes a administradores;
+- Rebaixamento de administradores para clientes;
 - Gerenciamento de pedidos;
 - Gerenciamento de ingredientes;
-- Controle de estoque;
-- Movimentações de estoque;
+- Controle e movimentações de estoque;
 - Baixa automática de ingredientes conforme as fichas técnicas;
 - Restauração do estoque em pedidos cancelados, quando aplicável;
 - Fichas técnicas dos produtos;
@@ -41,7 +43,7 @@ Além disso, possui uma área administrativa para gerenciar produtos, ingredient
 
 ## 👥 Integrantes
 
-- **Ana Karoline da Silva Chagas — N3.L**
+- **Ana Karoline da Silva Chagas — N3**
 - **Alvaro Carvalho Pessoa — N1**
 
 ---
@@ -116,7 +118,7 @@ Esse comando instala as dependências utilizadas pelo Vite e pelo front-end.
 
 ## 4. Configurar o arquivo de ambiente
 
-É necessário criar o arquivo `.env` a partir do modelo `.env.example`.
+Crie o arquivo `.env` a partir do modelo `.env.example`.
 
 **Windows (PowerShell):**
 
@@ -161,15 +163,22 @@ DB_PASSWORD=
 
 Caso seu banco utilize outro usuário ou senha, altere os valores conforme sua configuração.
 
-Em seguida, execute as migrações:
+## 7. Executar as migrações e os Seeders
+
+Execute:
 
 ```bash
-php artisan migrate
+php artisan migrate --seed
 ```
 
-Esse comando cria as tabelas necessárias para armazenar as informações do sistema.
+Esse comando realiza duas operações:
 
-## 7. Configurar o armazenamento de imagens
+- Cria as tabelas necessárias para o funcionamento do sistema;
+- Executa os Seeders cadastrados no projeto, incluindo a criação da conta administrativa de demonstração.
+
+Não é necessário cadastrar o administrador manualmente pelo Tinker.
+
+## 8. Configurar o armazenamento de imagens
 
 Execute:
 
@@ -179,7 +188,7 @@ php artisan storage:link
 
 Esse comando cria o link simbólico necessário para disponibilizar os arquivos armazenados na pasta pública.
 
-## 8. Compilar os arquivos do projeto
+## 9. Compilar os arquivos do projeto
 
 ```bash
 npm run build
@@ -187,7 +196,7 @@ npm run build
 
 Esse comando prepara os arquivos CSS e JavaScript para utilização na aplicação.
 
-## 9. Iniciar o servidor
+## 10. Iniciar o servidor
 
 O Laravel possui um servidor local que pode ser utilizado nos dois sistemas operacionais.
 
@@ -203,6 +212,22 @@ Depois, acesse:
 
 ---
 
+## 🔐 Conta Administrativa de Demonstração
+
+O projeto possui uma conta administrativa criada automaticamente pelo `AdminDemoSeeder`, durante a execução de `php artisan migrate --seed`.
+
+| Campo | Informação |
+|---|---|
+| E-mail | `admin@gmail.com` |
+| Senha | `admin12345` |
+| Tipo de acesso | Administrador |
+
+Essas credenciais permitem acessar o painel administrativo e testar as funcionalidades de gerenciamento do restaurante.
+
+**Importante:** a conta é destinada exclusivamente à demonstração e avaliação acadêmica do projeto. Não utilize essas credenciais em ambientes de produção.
+
+---
+
 # 🪟 Executando no Windows com XAMPP
 
 O projeto também pode ser executado utilizando o XAMPP.
@@ -213,16 +238,22 @@ O projeto também pode ser executado utilizando o XAMPP.
 4. Crie o banco de dados `foodavk` pelo phpMyAdmin.
 5. Configure o arquivo `.env` conforme as informações do banco.
 6. Abra o CMD dentro da pasta do projeto.
-7. Execute as migrações e a compilação dos arquivos, caso ainda não tenha feito:
+7. Execute:
 
 ```bash
-php artisan migrate
+composer install
+npm install
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
 npm run build
 ```
 
 Acesse pelo navegador:
 
 **http://localhost/FoodAVK/public**
+
+Depois, entre com as credenciais administrativas de demonstração apresentadas neste README.
 
 ---
 
@@ -238,7 +269,7 @@ sudo apt upgrade -y
 ## 2. Instalar as dependências do sistema
 
 ```bash
-sudo apt install php php-cli php-mysql php-xml php-mbstring php-curl php-zip php-bcmath php-gd unzip git mariadb-server -y
+sudo apt install php php-cli php-mysql php-xml php-mbstring php-curl php-zip php-bcmath php-gd php-intl unzip git mariadb-server -y
 ```
 
 **Observação:** confira se a versão do PHP instalada atende ao requisito do projeto (PHP 8.4.1 ou superior).
@@ -266,14 +297,13 @@ Execute:
 
 ```sql
 CREATE DATABASE foodavk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
 
-Depois:
-
-```sql
 CREATE USER 'foodavk'@'localhost' IDENTIFIED BY 'sua_senha';
+
 GRANT ALL PRIVILEGES ON foodavk.* TO 'foodavk'@'localhost';
+
 FLUSH PRIVILEGES;
+
 EXIT;
 ```
 
@@ -301,20 +331,36 @@ npm install
 
 ## 6. Configurar a aplicação
 
+Crie o arquivo `.env`:
+
 ```bash
 cp .env.example .env
+```
+
+Gere a chave da aplicação:
+
+```bash
 php artisan key:generate
 ```
 
-Configure o `.env` com os dados do MariaDB e execute:
+Configure o `.env` com os dados do MariaDB.
+
+## 7. Executar as migrações e os Seeders
 
 ```bash
-php artisan migrate
+php artisan migrate --seed
+```
+
+O comando cria as tabelas e cadastra automaticamente a conta administrativa de demonstração.
+
+## 8. Configurar o armazenamento e compilar os arquivos
+
+```bash
 php artisan storage:link
 npm run build
 ```
 
-## 7. Iniciar o sistema
+## 9. Iniciar o sistema
 
 ```bash
 php artisan serve
@@ -333,12 +379,15 @@ FoodAVK/
 │
 ├── app/
 │   ├── Http/
-│   │   └── Controllers/
+│   │   ├── Controllers/
+│   │   └── Middleware/
 │   └── Models/
 │
 ├── database/
 │   ├── migrations/
 │   └── seeders/
+│       ├── AdminDemoSeeder.php
+│       └── DatabaseSeeder.php
 │
 ├── public/
 │   ├── build/
@@ -375,7 +424,7 @@ O sistema possui interfaces específicas para clientes e administradores, facili
 
 O objetivo do FoodAVK é oferecer uma solução digital para restaurantes, reunindo funcionalidades de atendimento ao cliente e gerenciamento administrativo em uma única plataforma.
 
-O projeto também proporciona a aplicação prática dos conhecimentos adquiridos durante o curso, envolvendo desenvolvimento web, banco de dados, organização de código e controle de versão com Git e GitHub.
+O projeto também proporciona a aplicação prática dos conhecimentos adquiridos durante o curso, envolvendo desenvolvimento web, banco de dados, organização de código e controle de versão com Git.
 
 ---
 
