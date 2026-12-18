@@ -43,8 +43,8 @@ Além disso, possui uma área administrativa para gerenciar produtos, ingredient
 
 ## 👥 Integrantes
 
-- **Ana Karoline da Silva Chagas — N3**
-- **Alvaro Carvalho Pessoa — N1**
+- **Ana Karoline da Silva Chagas — N03**
+- **Alvaro Carvalho Pessoa — N01**
 
 ---
 
